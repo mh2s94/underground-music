@@ -29,6 +29,8 @@ def safe_genre(value: str) -> str:
 
 _SOURCE_LINE = re.compile(r'^\s*Source:\s*.*$', re.I | re.M)
 _WATCH_LINE = re.compile(r'^\s*Watch on YouTube:\s*https?://\S+\s*$', re.I | re.M)
+# Label tanpa URL (mis. setelah tautannya dibuang penyaring) — singkirkan agar tak menggantung.
+_BARE_WATCH_LINE = re.compile(r'^\s*Watch on YouTube:\s*$', re.I)
 _BLOCKED_MEDIA = re.compile(
     r'\b(Decibel|Loudwire|Distorted\s+Sound|Metal\s+Injection|MetalSucks|ThePRP|'
     r'Revolver|Kerrang|Blabbermouth|Lambgoat|BrooklynVegan|Consequence|NME|'
@@ -42,7 +44,8 @@ def scrub_media_names(content: str) -> str:
     return _BLOCKED_MEDIA.sub("UNDERGROUND", str(content or ""))
 
 def clean_body(content: str) -> str:
-    return scrub_media_names(strip_source_line(content)).strip()
+    lines = [l for l in str(content or "").splitlines() if not _BARE_WATCH_LINE.match(l)]
+    return scrub_media_names(strip_source_line("\n".join(lines))).strip()
 
 def clean_title(title: str) -> str:
     return _BAD_PREFIX.sub("", str(title or "")).strip()

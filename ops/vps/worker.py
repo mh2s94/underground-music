@@ -10,8 +10,9 @@ import urllib.request
 from pathlib import Path
 from underground_editorial import ALLOWED_GENRES as CATALOG_GENRES, safe_genre, clean_body, clean_title as clean_headline, ensure_watch_line, build_article_payload
 
-ENV_PATH = Path("/opt/underground-ai/.env")
-STATE_PATH = Path("/opt/underground-ai/processed_urls.json")
+BASE_DIR = Path(__file__).resolve().parent
+ENV_PATH = BASE_DIR / ".env"
+STATE_PATH = BASE_DIR / "processed_urls.json"
 
 ALLOWED_GENRES = {
     "Metalcore", "Deathcore", "Hardcore", "Darkcore",
@@ -27,21 +28,14 @@ SKIP_KEYWORDS = (
 
 
 def bad_reggae(t): return any(k in (t or "").lower() for k in BAD_KW)
-def yt_id(q):
-    try:
-        req = urllib.request.Request(f"https://www.youtube.com/results?search_query={urllib.parse.quote_plus(q)}", headers={"User-Agent":"Mozilla/5.0"})
-        m = re.findall(r'"videoId":"([A-Za-z0-9_-]{11})"', urllib.request.urlopen(req, timeout=10).read().decode("utf-8","ignore"))
-        return m[0] if m else ""
-    except Exception: return ""
 
 def prep_art(p, item):
     p["genre"] = p["GENRE"] = safe_genre(p.get("GENRE") or p.get("genre"))
     t = clean_headline(p.get("TITLE") or p.get("title") or "")
     p["title"] = p["TITLE"] = t
-    b = p.get("band") or item.get("band") or ""
     surl = p.get("SOURCE_URL") or item.get("link") or item.get("url") or ""
     m = re.search(r'(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{11})', surl)
-    vid = item.get("youtubeVideoId") or (m.group(1) if m else "") or yt_id(f"{b if b and b.lower()!='various' else item.get('title','')} official")
+    vid = item.get("youtubeVideoId") or (m.group(1) if m else "")
     img = item.get("image") or (f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if vid else "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1280&q=85")
     vurl = f"https://www.youtube.com/watch?v={vid}" if vid else ""
     body = ensure_watch_line(clean_body(p.get("CONTENT") or p.get("content") or ""), vid)
@@ -63,7 +57,7 @@ def post_fb(p, r):
 
 def load_env():
     if not ENV_PATH.exists():
-        print("ERROR: File .env tidak ditemukan di /opt/underground-ai/.env")
+        print(f"ERROR: File .env tidak ditemukan di {ENV_PATH}")
         sys.exit(1)
     for line in ENV_PATH.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -399,6 +393,15 @@ def process_batch(limit=1):
                 save_state(seen_urls)
             continue
 
+        # Video: pakai yang sudah ada; kalau belum, ambil dari halaman sumber.
+        # (Tidak lagi menebak lewat pencarian "<band> official" — itu yang memunculkan
+        #  thumbnail video yang tak bisa diputar.)
+        if not (item.get("youtubeVideoId") or "").strip() and not item.get("_page_fetched"):
+            _pv = guard.page_video(source_url)
+            if _pv:
+                item["youtubeVideoId"] = _pv
+                print(f"      Video dari halaman sumber: {_pv}")
+
         attempts += 1
         print(f"\n[1/3] Menulis draf (API) untuk: {title}")
         t0 = time.time()
@@ -435,7 +438,7 @@ def process_batch(limit=1):
             save_state(seen_urls)
             time.sleep(6)
             continue
-
+        
         print("[3/3] Mengirim ke /api/ai-publish...")
         try:
             api_payload = build_article_payload(

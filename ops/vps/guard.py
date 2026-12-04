@@ -121,6 +121,92 @@ import urllib.request as _url
 FETCH = {"n": 0}
 SKIP_P = ("cookie", "subscribe", "sign up", "newsletter", "advertisement")
 
+# --- Video YouTube milik ARTIKEL di halaman sumber ---
+# RSS sering tidak memuat tautan video, tetapi halaman artikelnya menyematkan
+# pemutar resmi. Ambil HANYA video milik artikel, bukan korsel rekomendasi situs
+# (mis. Loudwire menaruh video "featured" berupa tautan youtu.be di setelan JSON
+# di bagian bawah halaman; mengambil tautan itu akan menempelkan video yang salah).
+#
+# Urutan keandalan:
+#   1. data terstruktur JSON-LD @type VideoObject (paling akurat) -> embedUrl/contentUrl
+#   2. <iframe src="...youtube.com/embed/ID"> (pemutar artikel)
+#   3. <meta property="og:video*"|"twitter:player"> (kadang memuat id)
+# Pola youtu.be polos sengaja TIDAK dipakai: itu justru jebakan widget situs.
+YT_ID = r"([\w-]{11})"
+YT_URL_ID = re.compile(
+    r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/|live/|v/)|youtu\.be/)" + YT_ID
+)
+YT_EMBED_IN_IFRAME = re.compile(
+    r'<iframe[^>]+src="[^"]*youtube(?:-nocookie)?\.com/embed/' + YT_ID, re.I
+)
+YT_URL_IN_META = re.compile(
+    r'(?:property|name)="(?:og:video(?::url|:secure_url)?|twitter:player)"\s+content="[^"]*'
+    r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=)|youtu\.be/)" + YT_ID,
+    re.I,
+)
+PAGE_UA = {
+    "User-Agent": "Mozilla/5.0 (compatible; UndergroundAI/1.0; +https://music.mikasa.me)",
+    "Accept": "text/html,application/xhtml+xml",
+}
+
+
+def _walk_json(data):
+    if isinstance(data, dict):
+        yield data
+        for v in data.values():
+            yield from _walk_json(v)
+    elif isinstance(data, list):
+        for v in data:
+            yield from _walk_json(v)
+
+
+def _jsonld_video_id(html):
+    """Id dari data terstruktur VideoObject (paling dapat dipercaya)."""
+    for block in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html or "", re.S | re.I):
+        if "VideoObject" not in block and "embedUrl" not in block:
+            continue
+        try:
+            data = json.loads(block.strip())
+        except Exception:
+            continue
+        for node in _walk_json(data):
+            if not isinstance(node, dict):
+                continue
+            if str(node.get("@type", "")).lower() != "videoobject":
+                continue
+            for key in ("embedUrl", "contentUrl"):
+                m = YT_URL_ID.search(str(node.get(key) or ""))
+                if m:
+                    return m.group(1)
+    return ""
+
+
+def video_id_from_html(html):
+    html = html or ""
+    vid = _jsonld_video_id(html)
+    if vid:
+        return vid
+    m = YT_EMBED_IN_IFRAME.search(html)
+    if m:
+        return m.group(1)
+    m = YT_URL_IN_META.search(html)
+    if m:
+        return m.group(1)
+    return ""
+
+
+def page_video(url):
+    """Ambil id video YouTube milik artikel di halaman sumber, kalau ada."""
+    url = (url or "").strip()
+    if not url.startswith("http"):
+        return ""
+    try:
+        req = _url.Request(url, headers=PAGE_UA)
+        html = _url.urlopen(req, timeout=12).read(400000).decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+    return video_id_from_html(html)
+
 
 def _paras(h, limit=6000):
     h = re.sub(r"(?is)<(script|style|noscript|svg|nav|header|footer|aside|form)[^>]*>.*?</\1>", " ", h)
@@ -150,13 +236,16 @@ def enrich(item, summary, fetch_max=10, min_words=45):
     FETCH["n"] += 1
     item["_src_state"] = "fail"
     try:
-        req = _url.Request(url, headers={
-            "User-Agent": "Mozilla/5.0 (compatible; UndergroundAI/1.0; +https://music.mikasa.me)",
-            "Accept": "text/html,application/xhtml+xml",
-        })
-        text = _paras(_url.urlopen(req, timeout=12).read(400000).decode("utf-8", errors="replace"))
+        req = _url.Request(url, headers=PAGE_UA)
+        html = _url.urlopen(req, timeout=12).read(400000).decode("utf-8", errors="replace")
     except Exception:
         return summary
+    item["_page_fetched"] = True
+    text = _paras(html)
+    vid = video_id_from_html(html)
+    if vid and not (item.get("youtubeVideoId") or "").strip():
+        item["youtubeVideoId"] = vid
+        print(f"      Video dari halaman sumber: {vid}")
     if len(text.split()) <= len(summary.split()):
         return summary
     print(f"      Sumber diperkaya: {len(summary.split())} -> {len(text.split())} kata")
