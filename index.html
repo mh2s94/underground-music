@@ -34,11 +34,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <script src="/assets/theme/schema.js?v=t5"></script>
 <script src="/assets/theme/runtime.js?v=t4"></script>
-<link rel="stylesheet" href="/assets/bento.css?v=stage3-em1">
+<link rel="stylesheet" href="/assets/bento.css?v=audit1">
 <link rel="stylesheet" href="/assets/launch.css?v=t1">
 <link rel="stylesheet" href="/assets/account.css?v=t1">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Splash -->
 <div class="splash" id="splash" aria-hidden="true">
@@ -93,7 +94,7 @@
   </aside>
 
   <div class="stage">
-  <div class="main" id="main" data-ug-region="main">
+  <div class="main" id="main" data-ug-region="main" tabindex="-1">
     <!-- View 1: Dashboard -->
     <section class="view" id="view-home" data-view="home" aria-label="Dashboard">
       <div class="home">
@@ -200,6 +201,14 @@
     </section>
 
     <!-- View: Search & discovery -->
+    <section class="view" id="view-notfound" data-view="notfound" aria-label="Page not found" hidden>
+      <div class="nf bento-item">
+        <span class="hint">Error 404</span>
+        <h1>This page is not here.</h1>
+        <p>The link may be old or mistyped. The story you want could still be in the archive.</p>
+        <div class="nf-actions"><a class="btn btn-white" href="#/home">Back to the front page</a><a class="btn btn-ghost-dark" href="/search">Search stories</a></div>
+      </div>
+    </section>
     <section class="view" id="view-search" data-view="search" aria-label="Search stories" hidden>
       <div class="bento-item search-page-hero">
         <span class="badge-dark"><i aria-hidden="true"></i>Archive discovery</span>
@@ -513,7 +522,7 @@
 <script src="/assets/genres.js"></script>
 <script src="/assets/launch.js?v=lm2"></script>
 <script src="/assets/trim.js?v=tr1"></script>
-<script src="/assets/bento.js?v=stage3-ux1"></script>
+<script src="/assets/bento.js?v=audit1"></script>
 <script src="/assets/readers.js?v=rc1" defer></script>
 </body>
 </html>
