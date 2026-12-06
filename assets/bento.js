@@ -667,7 +667,7 @@
     if (btn) $("navPill").style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
   }
   function showView(name) {
-    if (!["home", "articles", "search", "music", "charts", "about", "account", "band"].includes(name)) name = "home";
+    if (!["home", "articles", "search", "music", "charts", "about", "account", "band", "notfound"].includes(name)) name = "home";
     const changed = name !== view || !document.querySelector(".view.entered");
     view = name;
     document.querySelectorAll(".view").forEach((v) => { v.hidden = v.dataset.view !== name; });
@@ -713,11 +713,18 @@
     if (bm && !v) { closeReader(true); showView("band"); renderBand(safeDecode(bm[1])); return; }
     if (pm && v) { history.replaceState(null, "", "/" + h); } // a view was requested while on an article path
     else if (pm) { if (!document.querySelector(".view.entered")) showView(view); openArticle(safeDecode(pm[1])); return; }
-    else if (location.pathname !== "/" && location.pathname !== "/index.html" && !searchPath) { history.replaceState(null, "", "/" + h); document.title = "UNDERGROUND — Independent Extreme Music Magazine"; }
+    else if (location.pathname !== "/" && location.pathname !== "/index.html" && !searchPath) {
+      // Unknown path (the edge already answers 404): say so instead of quietly showing the front page.
+      if (!v) { closeReader(true); closeSearch(); showView("notfound"); document.title = "Page not found — UNDERGROUND"; return; }
+      history.replaceState(null, "", "/" + h); document.title = "UNDERGROUND — Independent Extreme Music Magazine";
+    }
     closeReader(true);
     showView(v || "home");
   }
   window.addEventListener("hashchange", route);
+  // Skip link: move focus into the content without touching the hash router.
+  const skip = document.querySelector(".skip-link");
+  if (skip) skip.addEventListener("click", (e) => { e.preventDefault(); $("main").focus({ preventScroll: true }); });
 
   // ---- Reader --------------------------------------------------------------
   // While an article is open, the page behind it is inert: Tab stays inside the dialog (aria-modal).
