@@ -1,0 +1,13 @@
+# Konfigurasi gitleaks: pakai aturan bawaan + allowlist untuk nilai yang memang PUBLIK.
+title = "underground-music gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Kunci publishable Supabase memang publik (aman di browser, dijaga RLS)"
+regexTarget = "match"
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_]+''',
+  '''123e4567-e89b-12d3-a456-426614174000''',
+]

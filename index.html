@@ -14,7 +14,9 @@
 <meta property="og:url" content="https://music.mikasa.me/">
 <meta property="og:title" content="UNDERGROUND — Independent Extreme Music Magazine">
 <meta property="og:description" content="News, reviews, charts and basement radio for metalcore, deathcore, hardcore and the sounds beneath them.">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg?v=glitch-wave-2" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:image" content="https://music.mikasa.me/assets/og.png">
@@ -32,7 +34,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <script src="/assets/theme/schema.js?v=t5"></script>
 <script src="/assets/theme/runtime.js?v=t4"></script>
-<link rel="stylesheet" href="/assets/bento.css?v=tr1">
+<link rel="stylesheet" href="/assets/bento.css?v=stage3-1">
 <link rel="stylesheet" href="/assets/launch.css?v=t1">
 <link rel="stylesheet" href="/assets/account.css?v=t1">
 </head>
@@ -41,7 +43,7 @@
 <!-- Splash -->
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-inner">
-    <svg width="84" height="84" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FF5C86" stroke-width="3.2" stroke-linecap="round"/><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FFE3EC" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <svg class="glitch-wave-mark" width="84" height="52" viewBox="0 0 64 40" fill="none" role="img" aria-hidden="true" focusable="false"><path d="M2 20h7l5-11 7 22 7-17 6 10 7-16 7 24 6-12h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>
     <div class="splash-word">UNDERGROUND</div>
   </div>
 </div>
@@ -50,7 +52,7 @@
   <!-- Sidebar -->
   <aside class="sidebar" data-ug-region="nav">
     <a class="emblem" href="#/home" aria-label="UNDERGROUND home">
-      <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FF5C86" stroke-width="3.6" stroke-linecap="round"/><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FFE3EC" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <svg class="glitch-wave-mark" width="38" height="24" viewBox="0 0 64 40" fill="none" role="img" aria-hidden="true" focusable="false"><path d="M2 20h7l5-11 7 22 7-17 6 10 7-16 7 24 6-12h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>
     </a>
     <nav class="nav" aria-label="Main">
       <span class="nav-pill" id="navPill" aria-hidden="true"></span>
@@ -197,13 +199,26 @@
       <div class="grid4" id="grid"></div>
     </section>
 
+    <!-- View: Search & discovery -->
+    <section class="view" id="view-search" data-view="search" aria-label="Search stories" hidden>
+      <div class="bento-item search-page-hero">
+        <span class="badge-dark"><i aria-hidden="true"></i>Archive discovery</span>
+        <h1>Find your <span class="neon-txt">next story.</span></h1>
+        <p>Search published coverage by band, genre, title, excerpt or tag.</p>
+        <label class="search-page-input"><span class="sr-only">Search stories</span><input class="input" id="pageSearchInput" type="search" placeholder="Search bands, stories, genres and tags…" autocomplete="off"></label>
+        <div class="pills search-page-filters" id="pageSearchFilters" role="group" aria-label="Filter published stories"><button class="pill" type="button" data-search-filter="ALL" aria-pressed="true">ALL</button></div>
+      </div>
+      <div class="search-page-suggestions" id="pageBandSuggestions"></div>
+      <div class="search-page-stories bento-item"><div class="card-title"><h2>Published stories</h2><span class="hint" id="pageSearchCount">Loading archive…</span></div><div class="search-page-results" id="pageSearchResults"></div></div>
+    </section>
+
     <!-- View 3: About -->
     <section class="view" id="view-about" data-view="about" aria-label="About" hidden>
       <div class="card profile bento-item">
         <div class="profile-banner"><svg id="aboutWave" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"></svg><span class="big-neon neon-txt" aria-hidden="true">Live from the basement</span></div>
         <div class="profile-body">
           <div class="profile-id">
-            <div class="profile-emblem"><svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FF5C86" stroke-width="3.4" stroke-linecap="round"/><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FFE3EC" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div class="profile-emblem"><svg class="glitch-wave-mark" width="56" height="35" viewBox="0 0 64 40" fill="none" role="img" aria-hidden="true" focusable="false"><path d="M2 20h7l5-11 7 22 7-17 6 10 7-16 7 24 6-12h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></div>
             <div><h1>UNDERGROUND</h1><p>Independent extreme music culture</p></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
@@ -312,7 +327,7 @@
         </div>
 
         <div class="ft-main ft-reveal" style="--d:120ms">
-          <div class="ft-brand"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FF5C86" stroke-width="3.6" stroke-linecap="round"/><path d="M14 9v15a10 10 0 0 0 20 0V9" stroke="#FFE3EC" stroke-width="1.2" stroke-linecap="round"/></svg><span>UNDERGROUND</span></div>
+          <div class="ft-brand"><svg class="glitch-wave-mark" width="26" height="17" viewBox="0 0 64 40" fill="none" role="img" aria-hidden="true" focusable="false"><path d="M2 20h7l5-11 7 22 7-17 6 10 7-16 7 24 6-12h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg><span>UNDERGROUND</span></div>
           <h2 class="ft-title">Independent coverage of <span class="neon-txt">heavy music.</span></h2>
           <p class="ft-copy">Reviews, news and features from metalcore, hardcore, deathcore and the wider heavy scene. Edited independently, with no paid placements.</p>
           <div class="ft-actions">
@@ -498,7 +513,7 @@
 <script src="/assets/genres.js"></script>
 <script src="/assets/launch.js?v=lm2"></script>
 <script src="/assets/trim.js?v=tr1"></script>
-<script src="/assets/bento.js?v=ux1"></script>
+<script src="/assets/bento.js?v=stage3-ux1"></script>
 <script src="/assets/readers.js?v=rc1" defer></script>
 </body>
 </html>
