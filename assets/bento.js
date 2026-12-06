@@ -25,7 +25,7 @@
   const YT_LINE = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})\S*$/m;
   const DAY = 864e5;
   const ACOLS_BASE = "id,slug,title,excerpt,content,cover_image_url,genre,tags,published_at,band_name,album_name";
-  let ACOLS = ACOLS_BASE + ",kind,score"; // kind/score exist after supabase/extras.sql
+  let ACOLS = ACOLS_BASE + ",kind,score,youtube_video_id"; // optional metadata columns; load() falls back for older schemas
   const bandSlug = (n) => String(n || "").trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const bandLink = (n, cls = "band-link") => n ? `<a class="${cls}" href="/band/${encodeURIComponent(bandSlug(n))}">${esc(n)}</a>` : "";
   const fmtScore = (v) => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, ".0");
@@ -47,6 +47,7 @@
   const isWarm = (g) => WARM.has(String(g || "").toLowerCase()) || !!(UGG && UGG.isWarm(g));
   const tagHtml = (g) => `<span class="tag${isWarm(g) ? " warm" : ""}">${esc(g || "Underground")}</span>`;
   const ytId = (s) => (String(s || "").match(YT_LINE) || [])[1] || "";
+  const videoIdOf = (a) => /^[A-Za-z0-9_-]{11}$/.test(String(a?.youtube_video_id || "")) ? a.youtube_video_id : ytId(a?.content);
   const readTime = (s) => Math.max(1, Math.round((String(s || "").match(/\S+/g) || []).length / 220)) + " min read";
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   const keyOf = (a) => encodeURIComponent(a.slug || a.id);
@@ -186,7 +187,7 @@
     return [...seen.values()];
   };
   const releases = () => new Set(articles.map((a) => (a.album_name || "").trim().toLowerCase()).filter(Boolean)).size;
-  const coverOf = (a) => a.cover_image_url || (ytId(a.content) ? `https://i.ytimg.com/vi/${ytId(a.content)}/hqdefault.jpg` : "");
+  const coverOf = (a) => a.cover_image_url || (videoIdOf(a) ? `https://i.ytimg.com/vi/${videoIdOf(a)}/hqdefault.jpg` : "");
   // Real cover when the article has one (cover URL or the band's YouTube thumbnail),
   // generated neon art underneath as the fallback if there is none or it fails to load.
   const media = (a) => {
@@ -231,7 +232,7 @@
       const img = coverOf(a);
       const fresh = now - new Date(a.published_at) < 14 * DAY;
       const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-      return `<a class="avatar" href="/a/${keyOf(a)}" title="${esc(name)}"><span class="ring"><span class="face">${esc(initials)}${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>${fresh ? '<span class="status" aria-label="New"></span>' : ""}</span><span class="name">${esc(name)}</span></a>`;
+      return `<a class="avatar" href="/band/${encodeURIComponent(bandSlug(name))}" title="${esc(name)}"><span class="ring"><span class="face">${esc(initials)}${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>${fresh ? '<span class="status" aria-label="New"></span>' : ""}</span><span class="name">${esc(name)}</span></a>`;
     }).join("") : `<div class="empty-note" style="width:100%">Bands appear here as stories are published.</div>`;
     fillAvatarRows();
 
@@ -250,10 +251,10 @@
     $("statReleases").dataset.count = releases();
 
 
-    const vids = articles.filter((a) => ytId(a.content)).slice(0, 4);
+    const vids = articles.filter((a) => videoIdOf(a)).slice(0, 4);
     $("sessions").innerHTML = vids.length ? vids.map((a) => `
       <a class="session" href="/a/${keyOf(a)}">
-        ${art(a.id)}<img src="https://i.ytimg.com/vi/${ytId(a.content)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">
+        ${art(a.id)}<img src="https://i.ytimg.com/vi/${videoIdOf(a)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">
         <span class="shade"></span><span class="play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span>
         <span class="cap">${esc(a.title)}</span></a>`).join("")
       : `<div class="empty-note" style="grid-column:1/-1">Music videos from new stories show up here.</div>`;
@@ -602,7 +603,7 @@
     const list = genre === "All" ? articles : articles.filter((a) => (a.genre || "Underground").toLowerCase() === genre.toLowerCase());
     $("grid").innerHTML = list.length ? list.map((a) => `
       <a class="card lift acard bento-item" href="/a/${keyOf(a)}">
-        <div class="art-wrap">${media(a)}${scoreBadge(a)}${ytId(a.content) ? `<span class="vid"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Video</span>` : ""}</div>
+        <div class="art-wrap">${media(a)}${scoreBadge(a)}${videoIdOf(a) ? `<span class="vid"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Video</span>` : ""}</div>
         <div class="body">${tagHtml(a.genre)}<h3>${esc(a.title)}</h3>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ""}
           <div class="meta"><span>${fmtDate(a.published_at)}</span><span>${readTime(a.content)}</span></div></div>
       </a>`).join("")
@@ -664,7 +665,7 @@
     if (btn) $("navPill").style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
   }
   function showView(name) {
-    if (!["home", "articles", "music", "charts", "about", "account", "band"].includes(name)) name = "home";
+    if (!["home", "articles", "search", "music", "charts", "about", "account", "band"].includes(name)) name = "home";
     const changed = name !== view || !document.querySelector(".view.entered");
     view = name;
     document.querySelectorAll(".view").forEach((v) => { v.hidden = v.dataset.view !== name; });
@@ -672,18 +673,19 @@
     movePill();
     if (name === "account" && changed) renderAccount();
     if (name === "charts" && changed) loadCharts();
+    if (name === "search" && changed) renderSearchPage();
     if (changed) { $("main").scrollTop = 0; enter($("view-" + name)); emit("view", { view: name }); }
   }
   // Views live in the hash (#/music); articles have real paths (/a/<slug>) that Google and link previews can read.
   function go(target) { // target: "/music" or "/a/slug"
-    if (target.startsWith("/a/") || target.startsWith("/band/")) history.pushState(null, "", target);
+    if (target.startsWith("/a/") || target.startsWith("/band/") || target === "/search" || target.startsWith("/search?")) history.pushState(null, "", target);
     else if (location.pathname !== "/") history.pushState(null, "", "/#" + target);
     else { location.hash = target; return; }
     route();
   }
   document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.addEventListener("click", () => go("/" + b.dataset.view)));
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="/a/"], a[href^="/band/"], a[href^="#/"]');
+    const a = e.target.closest('a[href^="/a/"], a[href^="/band/"], a[href^="/search"], a[href^="#/"]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
     const href = a.getAttribute("href");
     if (href.startsWith("#/") && location.pathname === "/") return; // plain hash link: browser handles it
@@ -694,7 +696,7 @@
 
   // ?q=… (Google sitelinks search box) opens the site search with that text
   const startQ = new URLSearchParams(location.search).get("q");
-  if (startQ) { history.replaceState(null, "", location.pathname + location.hash); setTimeout(() => { openSearch(); $("searchInput").value = startQ; renderSearch(startQ); }, 1200); }
+  if (startQ && !/^\/search\/?$/.test(location.pathname)) { history.replaceState(null, "", location.pathname + location.hash); setTimeout(() => { openSearch(); $("searchInput").value = startQ; renderSearch(startQ); }, 1200); }
   // A broken escape in the address (/a/%E0, /band/abc%) must not stop the router.
   const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
   function route() {
@@ -703,17 +705,71 @@
     if (legacy) { history.replaceState(null, "", "/a/" + legacy[1]); return route(); }
     const pm = location.pathname.match(/^\/a\/([^/]+)\/?$/);
     const bm = location.pathname.match(/^\/band\/([^/]+)\/?$/);
+    const searchPath = /^\/search\/?$/.test(location.pathname);
     const v = (h.match(/^#\/(\w+)/) || [])[1];
+    if (searchPath && !v) { pageSearchQuery = new URLSearchParams(location.search).get("q") || ""; closeReader(true); closeSearch(); showView("search"); document.title = "Search — UNDERGROUND"; renderSearchPage(); return; }
     if (bm && !v) { closeReader(true); showView("band"); renderBand(safeDecode(bm[1])); return; }
     if (pm && v) { history.replaceState(null, "", "/" + h); } // a view was requested while on an article path
     else if (pm) { if (!document.querySelector(".view.entered")) showView(view); openArticle(safeDecode(pm[1])); return; }
-    else if (location.pathname !== "/" && location.pathname !== "/index.html") { history.replaceState(null, "", "/" + h); document.title = "UNDERGROUND — Independent Extreme Music Magazine"; }
+    else if (location.pathname !== "/" && location.pathname !== "/index.html" && !searchPath) { history.replaceState(null, "", "/" + h); document.title = "UNDERGROUND — Independent Extreme Music Magazine"; }
     closeReader(true);
     showView(v || "home");
   }
   window.addEventListener("hashchange", route);
 
   // ---- Reader --------------------------------------------------------------
+
+  // Related Stories: read-only SELECTs from public.articles only.
+  async function getRelatedStories(article) {
+    const matches = (x) => String(x.id) !== String(article.id) &&
+      ((article.band_name && x.band_name && String(x.band_name).toLowerCase() === String(article.band_name).toLowerCase()) ||
+       (article.genre && x.genre && String(x.genre).toLowerCase() === String(article.genre).toLowerCase()));
+    const pool = new Map(articles.filter(matches).map((x) => [String(x.id), x]));
+    if (pool.size < 4) {
+      const jobs = [];
+      if (article.band_name) jobs.push(db.from("articles").select(ACOLS).eq("status", "published").eq("band_name", article.band_name).neq("id", article.id).order("published_at", { ascending: false }).limit(4));
+      if (article.genre) jobs.push(db.from("articles").select(ACOLS).eq("status", "published").eq("genre", article.genre).neq("id", article.id).order("published_at", { ascending: false }).limit(4));
+      const results = await Promise.all(jobs.map((q) => q.then((r) => r.error ? [] : (r.data || [])).catch(() => [])));
+      results.flat().forEach((x) => { if (matches(x)) pool.set(String(x.id), x); });
+    }
+    return [...pool.values()].sort((a,b) => new Date(b.published_at || 0) - new Date(a.published_at || 0)).slice(0, 4);
+  }
+  function relatedStoriesHtml(items) {
+    return '<section class="related-stories" aria-labelledby="relatedStoriesTitle"><div class="related-head"><span class="hint">Keep exploring</span><h2 id="relatedStoriesTitle">Related Stories</h2></div><div class="related-grid">' +
+      items.map((a) => {
+        const vid = videoIdOf(a), cover = coverOf(a);
+        return '<a class="related-card" href="/a/' + keyOf(a) + '"><span class="related-thumb">' +
+          (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" onerror="this.remove()">' : art(a.id)) +
+          (Boolean(videoIdOf(a)) ? '<span class="related-video">VIDEO</span>' : '') +
+          '</span><span class="related-copy">' + tagHtml(a.genre) + '<strong>' + esc(a.title) + '</strong><small>' + fmtDate(a.published_at) + '</small></span></a>';
+      }).join('') + '</div></section>';
+  }
+
+  async function loadAffiliatePicks() {
+    try {
+      const response = await fetch("/data/affiliate-picks.json", { headers: { accept: "application/json" } });
+      if (!response.ok) return "";
+      const data = await response.json();
+      const items = Array.isArray(data) ? data : data.items;
+      const active = (Array.isArray(items) ? items : []).filter((x) => x && x.active === true && x.title && x.url)
+        .map((x) => ({ ...x, href: safeExternalUrl(x.url), image: safeImageUrl(x.image_url) }))
+        .filter((x) => x.href).slice(0, 4);
+      if (!active.length) return "";
+      return `<section class="affiliate-picks" aria-labelledby="affiliatePicksTitle">
+        <div class="affiliate-head"><div><span class="hint">Curated for the heavy underground</span><h2 id="affiliatePicksTitle">UNDERGROUND PICKS</h2></div><span class="affiliate-kicker">GEAR &amp; MERCH</span></div>
+        <div class="affiliate-grid">${active.map((x) => `<a class="affiliate-card" href="${esc(x.href)}" target="_blank" rel="noopener noreferrer sponsored">
+          <span class="affiliate-image">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="affiliate-badge">${esc(String(x.badge || "PICK").slice(0, 24))}</span></span>
+          <span class="affiliate-copy"><strong>${esc(String(x.title).slice(0, 100))}</strong><small>${esc(String(x.subtitle || "").slice(0, 140))}</small><span class="affiliate-price">${esc(String(x.price_label || "Explore item").slice(0, 60))}</span></span>
+        </a>`).join("")}</div>
+        ${active.some((x) => x.affiliate === true) ? '<p class="affiliate-disclosure">Some links are affiliate links. UNDERGROUND may earn a commission at no extra cost to you.</p>' : '<p class="affiliate-disclosure">Curated gear and merch recommendations. Links open in a new tab.</p>'}
+      </section>`;
+    } catch { return ""; }
+  }
+  function safeExternalUrl(value) {
+    try { const u = new URL(String(value || "")); return ["https:", "http:"].includes(u.protocol) && !u.username && !u.password ? u.href : ""; }
+    catch { return ""; }
+  }
+
   async function openArticle(key) {
     let a = articles.find((x) => x.slug === key || String(x.id) === key);
     if (!a) {
@@ -723,9 +779,11 @@
     }
     if (!a) { toast("warning", "Story not found", "It may have been moved or unpublished."); history.replaceState(null, "", "/#/" + view); route(); return; }
     currentArticle = a;
+    const [related, affiliateHtml] = await Promise.all([getRelatedStories(a), loadAffiliatePicks()]);
+    if (currentArticle !== a) return;
     updateSaveBtn();
     renderComments(a);
-    const vid = ytId(a.content);
+    const vid = videoIdOf(a);
     $("readerTag").innerHTML = tagHtml(a.genre);
     $("readerBody").innerHTML = `
       ${vid ? "" : `<div class="reader-hero">${media(a)}</div>`}
@@ -737,6 +795,8 @@
       <div class="prose">${md(a.content, vid)}</div>
       ${Array.isArray(a.tags) && a.tags.length ? `<div class="tags">${a.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}</div>` : ""}
       ${a.band_name ? `<a class="band-cta" href="/band/${encodeURIComponent(bandSlug(a.band_name))}"><span class="hint">Band profile</span><strong>More from ${esc(a.band_name)}</strong><span class="arr" aria-hidden="true">→</span></a>` : ""}
+      ${affiliateHtml}
+      ${related.length ? relatedStoriesHtml(related) : ""}
       ${newsletterHtml("reader")}`;
     document.title = a.title + " — UNDERGROUND";
     if ($("reader").hidden) { lastFocus = document.activeElement; $("reader").hidden = false; document.body.classList.add("locked"); }
@@ -794,8 +854,53 @@
 
   // ---- Community: accounts, saved articles, comments, demos ----------------
   let user = null, profile = null, isAdmin = false, recovery = false;
-  let savedIds = new Set();
   let currentArticle = null;
+  const BOOKMARK_KEY = "ug_saved_articles_v1";
+  function readBookmarks() {
+    try {
+      const value = JSON.parse(localStorage.getItem(BOOKMARK_KEY) || "[]");
+      return Array.isArray(value) ? value.filter((x) => x && typeof x.slug === "string" && x.slug.trim()).map((x) => ({
+        slug: x.slug.slice(0, 200), title: String(x.title || "Untitled story").slice(0, 300),
+        band: String(x.band || "").slice(0, 160), genre: String(x.genre || "Underground").slice(0, 100),
+        cover_image_url: safeImageUrl(x.cover_image_url), saved_at: String(x.saved_at || "")
+      })) : [];
+    } catch { return []; }
+  }
+  function writeBookmarks(items) {
+    try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(items)); return true; }
+    catch { toast("error", "Bookmarks could not be saved", "Check available browser storage."); return false; }
+  }
+  function safeImageUrl(value) {
+    if (!value) return "";
+    try { const u = new URL(String(value), location.origin); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; }
+    catch { return ""; }
+  }
+  const bookmarkFor = (a) => ({
+    slug: String(a.slug || a.id || ""), title: String(a.title || "Untitled story"),
+    band: String(a.band_name || a.band || ""), genre: String(a.genre || "Underground"),
+    cover_image_url: safeImageUrl(a.cover_image_url || ""), saved_at: new Date().toISOString()
+  });
+  function isBookmarked(a) { const slug = String(a?.slug || a?.id || ""); return !!slug && readBookmarks().some((x) => x.slug === slug); }
+  function toggleBookmark(a) {
+    const item = bookmarkFor(a); if (!item.slug) return false;
+    const current = readBookmarks(), exists = current.some((x) => x.slug === item.slug);
+    const next = exists ? current.filter((x) => x.slug !== item.slug) : [item, ...current];
+    return writeBookmarks(next) ? !exists : null;
+  }
+  function savedArticlesHtml() {
+    const saved = readBookmarks();
+    return `<section class="card pad bento-item saved-articles-panel" aria-labelledby="savedArticlesTitle">
+      <div class="card-title"><h2 id="savedArticlesTitle">Saved articles</h2><span class="hint">${saved.length} saved</span></div>
+      ${saved.length ? `<div class="saved-grid">${saved.map((a) => `
+        <article class="card lift acard saved-entry">
+          <a class="saved-entry-link" href="/a/${encodeURIComponent(a.slug)}">
+            <div class="art-wrap">${a.cover_image_url ? `<img src="${esc(a.cover_image_url)}" alt="" loading="lazy" onerror="this.remove()">` : art(a.slug)}</div>
+            <div class="body">${tagHtml(a.genre)}<h3>${esc(a.title)}</h3><div class="meta"><span>${esc(a.band || "UNDERGROUND")}</span><span>Saved ${a.saved_at ? fmtDate(a.saved_at) : "recently"}</span></div></div>
+          </a>
+          <button class="btn btn-outline saved-remove" type="button" data-bookmark-remove="${esc(a.slug)}" aria-label="Remove ${esc(a.title)} from saved articles">Remove</button>
+        </article>`).join("")}</div>` : `<div class="empty-note">No saved stories yet. Use <b>Save</b> on any article to keep it here.</div>`}
+    </section>`;
+  }
   let authTab = "signin", pendingEmail = "";
   let authOpen = false, authAnim = false; // minimal account page: the form opens only after Sign in / Create account
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches; // no auto-focus on phones: the keyboard would cover the form
@@ -843,16 +948,14 @@
 
   async function refreshUser() {
     if (user) authOpen = false;
-    if (!user) { profile = null; isAdmin = false; savedIds = new Set(); }
+    if (!user) { profile = null; isAdmin = false; }
     else {
-      const [p, adm, sv] = await Promise.all([
+      const [p, adm] = await Promise.all([
         db.from("profiles").select("display_name,favorite_genres,created_at").eq("id", user.id).maybeSingle(),
-        db.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle(),
-        db.from("saved_articles").select("article_id").eq("user_id", user.id)
+        db.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle()
       ]);
       profile = p.data || { display_name: myName(), favorite_genres: [], created_at: user.created_at };
       isAdmin = !!adm.data;
-      savedIds = new Set((sv.data || []).map((x) => String(x.article_id)));
     }
     updateNav(); updateSaveBtn();
     if (view === "account" && !$("view-account").hidden) { renderAccount(); enter($("view-account")); }
@@ -914,7 +1017,7 @@
         <div class="strength" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         <p class="fine" id="pwHint" style="margin:-6px 0 0">At least 8 characters. Mix letters, numbers and symbols for a stronger password.</p>
         <div class="form-error" role="alert" hidden></div>
-        <p class="hint" style="margin:0;text-transform:none;letter-spacing:.02em">By creating an account you agree to our <a href="/terms.html" target="_blank" style="color:var(--uv-hi)">Terms</a> and <a href="/privacy.html" target="_blank" style="color:var(--uv-hi)">Privacy policy</a>.</p>
+        <p class="hint" style="margin:0;text-transform:none;letter-spacing:.02em">By creating an account you agree to our <a href="/terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--uv-hi)">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--uv-hi)">Privacy policy</a>.</p>
         ${TURNSTILE_SITE_KEY ? `<div class="captcha" aria-label="Security check"></div>` : ""}
         <button class="btn btn-forest" type="submit">Create account <span class="arr" aria-hidden="true">→</span></button>
         <p class="fine" style="margin:0;text-align:center">By joining you agree to keep comments respectful.</p>
@@ -957,7 +1060,8 @@
     const on = open && !authAnim ? " is-open" : "";
     // Rack slide: the panel with the two choices slides left, the form slides in from the right.
     return `<div class="amp-wrap"><div class="amp-stage bento-item${on}" data-mode="slide"><div class="amp-track">
-          <div class="card amp-land amp-face">${land}</div><div class="amp-face amp-back-face">${open ? `<div class="card auth-card amp-form">${back}${tabs}${form}</div>` : ""}</div></div></div></div>`;
+          <div class="card amp-land amp-face">${land}</div><div class="amp-face amp-back-face">${open ? `<div class="card auth-card amp-form">${back}${tabs}${form}</div>` : ""}</div></div></div></div>
+      <div class="account-saved-wrap">${savedArticlesHtml()}</div>`;
   }
 
   function recoveryHtml() {
@@ -979,7 +1083,6 @@
   function memberHtml() {
     const name = myName();
     const since = new Date(profile?.created_at || user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    const saved = articles.filter((a) => savedIds.has(String(a.id)));
     const favs = new Set(profile?.favorite_genres || []);
     return `
       <div class="card me bento-item">
@@ -992,13 +1095,7 @@
       </div>
       <div class="acct" style="margin-top:18px">
         <div class="col">
-          <div class="card pad bento-item">
-            <div class="card-title"><h2>Saved articles</h2><span class="hint">${saved.length} saved</span></div>
-            ${saved.length ? `<div class="saved-grid">${saved.map((a) => `
-              <a class="card lift acard" href="/a/${keyOf(a)}"><div class="art-wrap">${media(a)}</div>
-              <div class="body">${tagHtml(a.genre)}<h3>${esc(a.title)}</h3><div class="meta"><span>${fmtDate(a.published_at)}</span><span>${readTime(a.content)}</span></div></div></a>`).join("")}</div>`
-              : `<div class="empty-note">Tap <b>Save</b> on any article and it will wait for you here.</div>`}
-          </div>
+          ${savedArticlesHtml()}
           <div class="card pad bento-item">
             <div class="card-title"><h2>Your demos</h2><button class="link" type="button" data-demo-open>+ Submit a demo</button></div>
             <ul class="demo-list" id="myDemos"><li><div class="skel" style="height:18px;width:60%"></div></li></ul>
@@ -1213,28 +1310,33 @@
   // ---- Saved articles --------------------------------------------------------
   function updateSaveBtn(pop) {
     const b = $("saveBtn"); if (!b) return;
-    const on = !!(user && currentArticle && savedIds.has(String(currentArticle.id)));
+    const on = !!(currentArticle && isBookmarked(currentArticle));
     b.setAttribute("aria-pressed", String(on));
+    b.classList.toggle("is-saved", on);
     b.querySelector("span").textContent = on ? "Saved" : "Save";
     b.setAttribute("aria-label", on ? "Remove from saved articles" : "Save article");
     if (pop) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
   }
-  $("saveBtn").onclick = async () => {
+  $("saveBtn").onclick = () => {
     if (!currentArticle) return;
-    if (!user) return requireAuth("save articles");
-    const a = currentArticle, id = String(a.id), wasOn = savedIds.has(id);
-    wasOn ? savedIds.delete(id) : savedIds.add(id);
+    const on = toggleBookmark(currentArticle);
+    if (on === null) return;
     updateSaveBtn(true);
-    const res = wasOn
-      ? await db.from("saved_articles").delete().eq("user_id", user.id).eq("article_id", a.id)
-      : await db.from("saved_articles").insert({ user_id: user.id, article_id: a.id });
-    if (res.error) {
-      wasOn ? savedIds.add(id) : savedIds.delete(id);
-      updateSaveBtn();
-      return toast("error", "Could not update saved articles", notReady(res.error) ? "Saving is still being set up." : friendly(res.error));
-    }
-    toast("success", wasOn ? "Removed from saved" : "Saved for later", wasOn ? "" : "Find it any time in your account.", { duration: 3000 });
+    if (view === "account" && !$("view-account").hidden) renderAccount();
+    toast("success", on ? "Saved for later" : "Removed from saved", on ? "Find it any time in ACCOUNT on this device." : "", { duration: 3000 });
   };
+  $("view-account").addEventListener("click", (e) => {
+    const remove = e.target.closest("[data-bookmark-remove]");
+    if (!remove) return;
+    const slug = remove.dataset.bookmarkRemove;
+    writeBookmarks(readBookmarks().filter((x) => x.slug !== slug));
+    if (currentArticle && String(currentArticle.slug || currentArticle.id) === slug) updateSaveBtn();
+    renderAccount();
+    toast("success", "Bookmark removed");
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === BOOKMARK_KEY) { updateSaveBtn(); if (view === "account" && !$("view-account").hidden) renderAccount(); }
+  });
 
   // ---- Comments ----------------------------------------------------------------
   const commentHtml = (c) => {
@@ -1361,7 +1463,9 @@
     const { data, error } = await db.from("articles")
       .select(ACOLS)
       .eq("status", "published").order("published_at", { ascending: false }).limit(60);
-    if (error && ACOLS !== ACOLS_BASE) { ACOLS = ACOLS_BASE; return load(); } // database not updated yet
+    if (error && /youtube_video_id/i.test(error.message || "") && ACOLS.includes(",youtube_video_id")) { ACOLS = ACOLS.replace(",youtube_video_id", ""); return load(); } // video column migration not applied yet
+    if (error && /(kind|score)/i.test(error.message || "") && ACOLS.includes(",kind,score")) { ACOLS = ACOLS.replace(",kind,score", ""); return load(); } // optional kind/score columns not applied yet
+    if (error && ACOLS !== ACOLS_BASE) { ACOLS = ACOLS_BASE; return load(); }
     if (error) toast("error", "Could not load stories", "Check your connection and refresh the page.");
     articles = (data || []).filter((a) => a.published_at);
     emit("data", { type: "articles", count: articles.length });
@@ -1572,13 +1676,65 @@
   // ---- Search ----------------------------------------------------------------
   // Articles (published, searched on the server), songs from Basement radio, and genres.
   let searchRun = 0, searchTimer = null, searchItems = [];
-  const ytThumb = (a) => { const v = ytId(a.content); return v ? `https://i.ytimg.com/vi/${v}/mqdefault.jpg` : ""; };
+  const ytThumb = (a) => { const v = videoIdOf(a); return v ? `https://i.ytimg.com/vi/${v}/mqdefault.jpg` : ""; };
   const hl = (text, q) => {
     const t = esc(text || ""); if (!q) return t;
     const words = q.split(/\s+/).filter((w) => w.length > 1).map((w) => esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     return words.length ? t.replace(new RegExp("(" + words.join("|") + ")", "gi"), "<mark>$1</mark>") : t;
   };
   const thumb = (src, seed) => `<span class="sr-thumb">${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${art(seed)}</span>`;
+
+  // ---- Search & filters (/search) -----------------------------------------
+  let searchIndex = null, searchIndexPromise = null, pageSearchGenre = "ALL", pageSearchVideoOnly = false, pageSearchQuery = "";
+  async function loadSearchIndex() {
+    if (searchIndex) return searchIndex;
+    if (!searchIndexPromise) searchIndexPromise = (async () => {
+      let result = await db.from("articles").select(ACOLS).eq("status", "published").order("published_at", { ascending: false }).limit(1000);
+      if (result.error) result = await db.from("articles").select(ACOLS_BASE).eq("status", "published").order("published_at", { ascending: false }).limit(1000);
+      const rows = result.error ? articles : (result.data || []);
+      const seen = new Set();
+      searchIndex = [...rows, ...articles].filter((a) => a && a.published_at && !seen.has(String(a.id)) && seen.add(String(a.id)));
+      return searchIndex;
+    })();
+    return searchIndexPromise;
+  }
+  function renderSearchPage() {
+    if (!$("pageSearchInput")) return;
+    $("pageSearchInput").value = pageSearchQuery;
+    paintSearchPage(searchIndex || articles);
+    loadSearchIndex().then(paintSearchPage).catch(() => paintSearchPage(articles));
+  }
+  function paintSearchPage(rows) {
+    if (!$("pageSearchResults")) return;
+    const q = pageSearchQuery.trim().toLowerCase();
+    const genres = [...new Set(rows.map((a) => a.genre).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    const filters = ["ALL", "VIDEO", ...genres];
+    $("pageSearchFilters").innerHTML = filters.map((f) => { const active = f === "ALL" ? pageSearchGenre === "ALL" && !pageSearchVideoOnly : f === "VIDEO" ? pageSearchVideoOnly : pageSearchGenre.toLowerCase() === f.toLowerCase(); return '<button class="pill" type="button" data-search-filter="' + esc(f) + '" aria-pressed="' + active + '">' + esc(f) + '</button>'; }).join("");
+    const bandMap = new Map();
+    rows.forEach((a) => { const n = String(a.band_name || "").trim(); if (n) bandMap.set(bandSlug(n), n); });
+    const bandMatches = [...bandMap.values()].filter((n) => !q || n.toLowerCase().includes(q)).slice(0, 8);
+    $("pageBandSuggestions").innerHTML = bandMatches.length ? '<div class="search-page-label">BAND SUGGESTIONS</div><div class="search-page-bands">' +
+      bandMatches.map((n) => '<a class="search-band-chip" href="/band/' + encodeURIComponent(bandSlug(n)) + '">' + esc(n) + ' <span>→</span></a>').join("") + '</div>' : "";
+    const found = rows.filter((a) => {
+      const tags = Array.isArray(a.tags) ? a.tags.join(" ") : (a.tags || "");
+      const text = [a.title,a.band_name,a.genre,a.excerpt,a.album_name,tags].join(" ").toLowerCase();
+      const textMatch = !q || text.includes(q);
+      const filterMatch = (!pageSearchVideoOnly || Boolean(videoIdOf(a))) && (pageSearchGenre === "ALL" || String(a.genre || "").toLowerCase() === pageSearchGenre.toLowerCase());
+      return textMatch && filterMatch;
+    }).sort((a,b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+    $("pageSearchCount").textContent = found.length + (found.length === 1 ? " story" : " stories");
+    $("pageSearchResults").innerHTML = found.length ? found.slice(0,100).map((a) => {
+      const vid = videoIdOf(a), cover = coverOf(a);
+      return '<article class="search-result-card"><a class="search-result-main" href="/a/' + keyOf(a) + '"><span class="search-result-thumb">' +
+        (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" onerror="this.remove()">' : art(a.id)) +
+        (Boolean(videoIdOf(a)) ? '<span class="related-video">VIDEO</span>' : '') +
+        '</span><span class="search-result-copy">' + tagHtml(a.genre) + '<strong>' + esc(a.title) + '</strong><small>' + fmtDate(a.published_at) + ' · ' + readTime(a.content) + '</small></span></a>' +
+        (a.band_name ? '<a class="search-result-band" href="/band/' + encodeURIComponent(bandSlug(a.band_name)) + '">' + esc(a.band_name) + ' <span>Band profile →</span></a>' : '') + '</article>';
+    }).join("") : '<div class="card pad search-no-results"><strong>No stories found</strong><span>Try another band, genre, tag or title.</span></div>';
+  }
+  $("pageSearchInput").addEventListener("input", (e) => { pageSearchQuery = e.target.value; paintSearchPage(searchIndex || articles); });
+  $("pageSearchFilters").addEventListener("click", (e) => { const b = e.target.closest("[data-search-filter]"); if (!b) return; const f = b.dataset.searchFilter; if (f === "ALL") { pageSearchGenre = "ALL"; pageSearchVideoOnly = false; } else if (f === "VIDEO") pageSearchVideoOnly = !pageSearchVideoOnly; else pageSearchGenre = pageSearchGenre.toLowerCase() === f.toLowerCase() ? "ALL" : f; paintSearchPage(searchIndex || articles); });
+
   function openSearch() {
     if (!$("search").hidden) return;
     lastFocus = document.activeElement;
@@ -1642,7 +1798,7 @@
       paint([...localArts, ...data.filter((a) => !seen.has(a.id))]);
     }, 250);
   }
-  $("navSearch").addEventListener("click", openSearch);
+  $("navSearch").addEventListener("click", () => go("/search"));
   $("searchInput").addEventListener("input", (e) => renderSearch(e.target.value));
   $("searchInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); $("searchResults").querySelector("[data-sr], [data-sr-genre]")?.click(); }
@@ -1707,81 +1863,43 @@
   let lastBand = null, bandRun = 0;
   const nameFromSlug = (slug) => {
     const s = bandSlug(slug);
-    const hit = [...articles.map((a) => a.band_name), ...tracks.map((t) => t.artist)].find((n) => n && bandSlug(n) === s);
+    const hit = articles.map((a) => a.band_name).find((n) => n && bandSlug(n) === s);
     return hit || s.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
   };
-  async function renderBand(slug) {
-    const run = ++bandRun;
-    const name = nameFromSlug(slug); lastBand = name; $("main").scrollTop = 0;
-    const s = bandSlug(name);
-    document.title = name + " — UNDERGROUND";
-    const el = $("view-band");
-    el.innerHTML = `<div class="band-hero card bento-item"><div class="bh-bg" id="bhBg"></div><div class="bh-in">
-        <a class="link" href="#/charts">← Charts</a>
-        <span class="badge-dark"><i aria-hidden="true"></i>Band profile</span>
-        <h1 id="bhName">${esc(name)}</h1>
-        <div class="bh-tags" id="bhTags"></div>
-        <div class="bh-stats" id="bhStats"><span class="skel" style="width:220px;height:46px"></span></div>
-        <div class="actions" id="bhActions"></div></div></div>
-      <div class="band-grid">
-        <div class="card pad bento-item" id="bhSongsCard" hidden><div class="card-title"><h2>On Basement radio</h2><span class="hint">Full songs</span></div><ol class="chart-list" id="bhSongs"></ol></div>
-        <div class="card pad bento-item" id="bhTopCard" hidden><div class="card-title"><h2>Top tracks</h2><span class="hint">30s previews · Deezer</span></div><ol class="chart-list" id="bhTop"></ol></div>
-        <div class="card pad bento-item band-stories" id="bhStoriesCard" hidden><div class="card-title"><h2>Stories</h2><span class="hint" id="bhStoriesN"></span></div><div class="grid" id="bhStories"></div></div>
-        <div class="card pad bento-item" id="bhRelCard" hidden><div class="card-title"><h2>Fans also like</h2></div><div class="rel" id="bhRel"></div></div>
-      </div>
-      <div class="card pad bento-item band-empty" id="bhEmpty" hidden></div>`;
-    stagger(el); enter(el);
-    // Our own content: stories about the band (loaded + server) and songs on Basement radio
-    const like = name.replace(/[^\p{L}\p{N}]+/gu, "_");
-    const [srv, rating, dz] = await Promise.all([
-      (async () => { try { const r = await db.from("articles").select(ACOLS).eq("status", "published").ilike("band_name", like).order("published_at", { ascending: false }).limit(30); return r.data || []; } catch { return []; } })(),
-      db.rpc("ug_band_rating", { p_artist: name }).then((r) => (r.data && r.data[0]) || null).catch(() => null),
-      fetch("/api/band?name=" + encodeURIComponent(name)).then((r) => r.ok ? r.json() : null).catch(() => null)
-    ]);
-    if (run !== bandRun) return;
-    const seen = new Set(); const stories = [...articles.filter((a) => bandSlug(a.band_name) === s), ...srv].filter((a) => !seen.has(a.id) && seen.add(a.id));
-    const songs = tracks.filter((t) => bandSlug(t.artist) === s);
-    const reviews = stories.filter((a) => a.score != null && a.score !== "");
-    const avgReview = reviews.length ? reviews.reduce((x, a) => x + Number(a.score), 0) / reviews.length : null;
-    const genres = [...new Set([...stories.map((a) => a.genre), ...songs.map((t) => t.genre)].filter((g) => g && g !== "Underground"))].slice(0, 4);
-    const disp = dz && dz.found ? dz.name : name;
-    $("bhName").textContent = disp; document.title = disp + " — UNDERGROUND";
-    const pic = (dz && dz.picture) || stories.find((a) => a.cover_image_url)?.cover_image_url || songs.find((t) => t.cover_url)?.cover_url;
-    if (pic) $("bhBg").style.backgroundImage = `url("${String(pic).replace(/"/g, "%22")}")`;
-    $("bhTags").innerHTML = genres.map((g) => tagHtml(g)).join("");
-    const stat = (v, l) => `<div class="bh-stat"><b>${v}</b><span>${l}</span></div>`;
-    $("bhStats").innerHTML = [
-      dz && dz.fans ? stat(nfc.format(dz.fans), "Fans") : "",
-      avgReview != null ? stat(fmtScore(avgReview) + "<small>/10</small>", reviews.length > 1 ? "Avg review" : "Review score") : "",
-      rating && rating.votes ? stat("★ " + Number(rating.avg_stars).toFixed(1), rating.votes + (rating.votes === 1 ? " vote" : " votes")) : "",
-      stat(stories.length, stories.length === 1 ? "Story" : "Stories"),
-      stat(songs.length, songs.length === 1 ? "Song here" : "Songs here")
-    ].join("");
-    const playable = (dz && dz.top || []).filter((t) => t.id || t.preview).map((t, i) => ({ id: "bt-" + s + "-" + i, title: t.title, artist: disp, genre: "30s preview", album: t.album, cover_url: t.cover, audio_url: t.id ? "/api/preview?id=" + encodeURIComponent(t.id) : t.preview, duration_sec: 30, preview: true }));
-    chartQueues.bandSongs = songs; chartQueues.bandTop = playable;
-    $("bhActions").innerHTML = (songs.length ? `<button class="btn btn-white" type="button" data-play-band="bandSongs">▶ Play songs</button>` : playable.length ? `<button class="btn btn-white" type="button" data-play-band="bandTop">▶ Play top tracks</button>` : "")
-      + (dz && dz.link ? `<a class="btn btn-ghost-dark" href="${esc(dz.link)}" target="_blank" rel="noopener">Deezer ↗</a>` : "");
-    if (songs.length) { $("bhSongsCard").hidden = false; $("bhSongs").innerHTML = songs.map((t, i) => `<li><button class="chart-row" type="button" data-track="${esc(t.id)}" data-from="bandSongs" style="--i:${i}"><span class="c-rank">${i + 1}</span><span class="c-cover">${chartCover(t.cover_url, t.id, t.artist, t.title)}</span><span class="c-meta"><span class="c-title">${esc(t.title)}</span><span class="c-sub">${esc(t.album || t.genre || "")}</span></span><span class="c-score"><span class="c-votes">${durTxt(t)}</span></span></button></li>`).join(""); }
-    if (playable.length) { $("bhTopCard").hidden = false; $("bhTop").innerHTML = playable.map((t, i) => `<li><button class="chart-row" type="button" data-track="${esc(t.id)}" data-from="bandTop" style="--i:${i}"><span class="c-rank">${i + 1}</span><span class="c-cover">${chartCover(t.cover_url, t.id, disp, t.title)}</span><span class="c-meta"><span class="c-title">${esc(t.title)}</span><span class="c-sub">${esc(t.album || "")}</span></span><span class="c-score"><span class="c-votes">Preview</span></span></button></li>`).join(""); }
-    if (stories.length) {
-      $("bhStoriesCard").hidden = false; $("bhStoriesN").textContent = stories.length + (stories.length === 1 ? " story" : " stories");
-      $("bhStories").innerHTML = stories.slice(0, 12).map((a) => `<a class="card lift acard" href="/a/${keyOf(a)}"><div class="art-wrap">${media(a)}${scoreBadge(a)}</div><div class="body">${tagHtml(a.kind || a.genre)}<h3>${esc(a.title)}</h3><div class="meta"><span>${fmtDate(a.published_at)}</span><span>${readTime(a.content)}</span></div></div></a>`).join("");
-    }
-    if (dz && dz.related && dz.related.length) {
-      $("bhRelCard").hidden = false;
-      $("bhRel").innerHTML = dz.related.map((r) => `<a class="rel-item" href="/band/${encodeURIComponent(bandSlug(r.name))}"><span class="rel-pic">${r.picture ? `<img src="${esc(r.picture)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${art(r.name)}</span><span class="rel-name">${esc(r.name)}</span>${r.fans ? `<span class="c-votes">${nfc.format(r.fans)} fans</span>` : ""}</a>`).join("");
-    }
-    if (!stories.length && !songs.length && !playable.length) {
-      $("bhEmpty").hidden = false;
-      $("bhEmpty").innerHTML = `<div class="chart-empty"><strong>Nothing on ${esc(disp)} yet</strong>Stories, songs and ratings appear here once the editors cover this band.</div>`;
-    }
-    hydrateCovers(el); markPlaying();
-  }
-  $("view-band").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-play-band]"); if (!b) return;
-    const q = chartQueues[b.dataset.playBand]; if (q && q.length) playFrom(q, 0);
-  });
 
+  async function renderBand(slug) {
+    const run = ++bandRun, safeSlug = bandSlug(slug);
+    lastBand = nameFromSlug(safeSlug); $("main").scrollTop = 0; document.title = lastBand + " — UNDERGROUND";
+    const el = $("view-band");
+    el.innerHTML = '<div class="band-hero card bento-item"><div class="bh-bg"></div><div class="bh-in"><a class="link" href="/search">← Search stories</a><span class="badge-dark"><i aria-hidden="true"></i>Band profile</span><h1>' + esc(lastBand) + '</h1><div class="bh-tags" id="bhTags"></div><div class="bh-stats" id="bhStats"><span class="skel" style="width:220px;height:46px"></span></div></div></div>' +
+      '<div class="band-grid"><section class="card pad bento-item band-stories"><div class="card-title"><h2>Stories &amp; videos</h2><span class="hint" id="bhStoriesN"></span></div><div class="grid" id="bhStories"></div></section></div><div class="card pad bento-item band-empty" id="bhEmpty" hidden></div>';
+    stagger(el); enter(el);
+    let result = await db.from("articles").select(ACOLS).eq("status", "published").order("published_at", { ascending: false }).limit(1000);
+    if (result.error) result = await db.from("articles").select(ACOLS_BASE).eq("status", "published").order("published_at", { ascending: false }).limit(1000);
+    if (run !== bandRun) return;
+    const rows = result.error ? articles : (result.data || []), seen = new Set();
+    const stories = [...rows, ...articles].filter((a) => a && a.published_at && bandSlug(a.band_name) === safeSlug && !seen.has(String(a.id)) && seen.add(String(a.id)))
+      .sort((a,b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+    const name = stories[0] ? stories[0].band_name : lastBand;
+    lastBand = name; document.querySelector("#view-band .bh-in h1").textContent = name; document.title = name + " — UNDERGROUND";
+    $("bhTags").innerHTML = [...new Set(stories.map((a) => a.genre).filter(Boolean))].map(tagHtml).join("");
+    const latest = stories[0] && stories[0].published_at;
+    $("bhStats").innerHTML = '<div class="bh-stat"><b>' + nf.format(stories.length) + '</b><span>' + (stories.length === 1 ? "Story" : "Stories") + '</span></div>' +
+      (latest ? '<div class="bh-stat"><b>' + esc(fmtDate(latest)) + '</b><span>Latest update</span></div>' : '');
+    $("bhStoriesN").textContent = stories.length + (stories.length === 1 ? " story" : " stories");
+    if (stories.length) {
+      $("bhStories").innerHTML = stories.map((a) => {
+        const vid = videoIdOf(a), cover = coverOf(a);
+        return '<article class="search-result-card"><a class="search-result-main" href="/a/' + keyOf(a) + '"><span class="search-result-thumb">' +
+          (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" onerror="this.remove()">' : art(a.id)) +
+          (Boolean(videoIdOf(a)) ? '<span class="related-video">VIDEO</span>' : '') + '</span><span class="search-result-copy">' +
+          tagHtml(a.genre) + '<strong>' + esc(a.title) + '</strong><small>' + fmtDate(a.published_at) + ' · ' + readTime(a.content) + '</small></span></a></article>';
+      }).join("");
+    } else {
+      $("bhEmpty").hidden = false;
+      $("bhEmpty").innerHTML = '<div class="chart-empty"><strong>No published stories for ' + esc(name) + ' yet</strong>Band profiles appear when an article features the band.</div>';
+    }
+  }
   // ---- Now playing (full screen) ------------------------------------------------
   let npSeeking = false, npTouchY = null;
   function syncNP(t) {

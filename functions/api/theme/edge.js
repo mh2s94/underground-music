@@ -10,7 +10,7 @@
 //   4. Sets the security headers explicitly: Cloudflare does not apply _headers to responses that
 //      go through Pages Functions, so without this every page would lose CSP, HSTS, X-Frame-Options.
 // Any failure (database down, migration not applied, timeout, bad data) means: the last theme that
-// was read and validated successfully ("last good"), or neon-bento when there is none. Page intact.
+// was read and validated successfully ("last good"), or monochrome-modular when there is none. Page intact.
 
 import "../../../assets/theme/schema.js";
 
@@ -34,7 +34,7 @@ export const SECURITY_HEADERS = Object.freeze({
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Cross-Origin-Opener-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://lhhmzfwjznlwkentbakv.supabase.co wss://lhhmzfwjznlwkentbakv.supabase.co https://cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com https://w.soundcloud.com https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-hashes' 'sha256-2v15HA+jcUVSuZj1qG3oTd5Ic+VBbl+6+8wh+TEIxBI=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-TWaWSjlTBuMYm8nUapUwfpOeycKRD1Xkk5+/pb/0nFQ=' 'sha256-TdJpAwYmkl4UDPZuftO939DtSNN7+yMwFH5uwf+6muk=' 'sha256-rACzfBwe39zqPTOk2M6IIbjCyTPxaIVHlT61Xv88bpY=' 'sha256-ynJV0GtPTYUMPJ+r7+FToiNakyl27N3Z38qk9erW654=' 'sha256-z1t8ITTebK5ztwv8HqsB9PsJnom9r9kGC8YhqtygigA=' 'sha256-zJIJ7stEVqek9hOT80v6+6UUHnJv2Vj/kQbU+qPPGGs=' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://lhhmzfwjznlwkentbakv.supabase.co wss://lhhmzfwjznlwkentbakv.supabase.co https://cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com https://w.soundcloud.com https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 });
 
 export function applySecurityHeaders(headers) {
@@ -69,7 +69,7 @@ export function normalise(raw) {
 
 // Strict check of an RPC answer. Only an answer that passes completely may become "last good":
 // a known theme id, a non-negative integer version, and tokens of which the sanitizer rejected none.
-// (A known but not yet ready theme is valid data; it is shown as neon-bento by normalise().)
+// Only Monochrome Modular is accepted; every legacy or unknown id normalises to the sole default.
 export function validConfig(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   if (typeof raw.theme !== "string" || !S.THEMES.some((t) => t.id === raw.theme)) return null;
@@ -201,7 +201,7 @@ export function injectTheme(html, cfg) {
   const q = `?v=${version}.${S.ASSET_REV}`;
   if (meta && meta.css) parts.push(`<link rel="stylesheet" href="/assets/themes/${theme}/theme.css${q}" data-ug-theme-asset>`);
   // The theme's own tokens (schema) with the admin's overrides on top; both validated again here.
-  const all = S.sanitizeTokens(Object.assign({}, meta && meta.tokens, cfg.tokens));
+  const all = S.sanitizeTokens(cfg.tokens);
   const css = S.cssText(all.css, ":root:root:root");
   if (css) parts.push(`<style id="ug-theme-tokens">${css.replace(/</g, "\\3c ")}</style>`);
   const fonts = S.fontHref(all.tokens);
