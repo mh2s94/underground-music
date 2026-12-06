@@ -324,7 +324,7 @@ img { display: block; max-width: 100%; }
 .reader .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font: 400 11px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
 .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--void); border: 1px solid var(--line-2); margin: 4px 0 28px; box-shadow: 0 0 40px -12px rgb(var(--ug-accent-rgb) / .5); }
 .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.prose { font-size: 17px; line-height: 1.8; color: var(--ug-ink-soft); }
+.prose { max-width: 60ch; font-size: 17px; line-height: 1.8; color: var(--ug-ink-soft); } /* about 75 characters per line */
 .prose h2 { font: 400 34px/1 var(--display); letter-spacing: .04em; margin: 38px 0 12px; color: var(--ink); }
 .prose h3 { font: 400 26px/1 var(--display); letter-spacing: .04em; margin: 28px 0 10px; color: var(--ink); }
 .prose p { margin: 0 0 16px; }
