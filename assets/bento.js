@@ -922,6 +922,7 @@
   let authOpen = false, authAnim = false; // minimal account page: the form opens only after Sign in / Create account
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches; // no auto-focus on phones: the keyboard would cover the form
   let demoLastFocus = null;
+  let demoFresh = true; // the demo form is cleared and prefilled on the next open
   const AUTH_REDIRECT = location.origin + "/?auth=1";
   const DEFAULT_ACCOUNT_ICON = $("accountIcon").innerHTML;
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -939,6 +940,16 @@
     if (/Signups not allowed|signup is disabled/i.test(m)) return "New sign-ups are closed at the moment.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Network error. Check your connection and try again.";
     return m;
+  }
+  // Marks a field invalid for sighted and screen-reader users alike, pointing it at the message.
+  let errSeq = 0;
+  function setInvalid(el, on, err) {
+    if (!el) return;
+    el.classList.toggle("invalid", on);
+    if (on) {
+      el.setAttribute("aria-invalid", "true");
+      if (err) { if (!err.id) err.id = "ugErr" + (++errSeq); el.setAttribute("aria-describedby", err.id); }
+    } else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
   }
   function shakeEl(el) { if (!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
   function busy(btn, on, label) {
@@ -992,6 +1003,7 @@
   }
 
   db.auth.onAuthStateChange((evt, session) => {
+    if (evt === "SIGNED_OUT") demoFresh = true; // never show one account's draft to the next
     const prev = user?.id || null;
     user = session?.user || null;
     if (evt === "PASSWORD_RECOVERY") { recovery = true; location.hash = "/account"; }
@@ -1234,7 +1246,7 @@
     }
   });
   acct.addEventListener("input", (e) => {
-    e.target.classList.remove("invalid");
+    setInvalid(e.target, false);
     if (e.target.matches("[data-strength]")) {
       const s = strength(e.target.value);
       const colors = ["#1B1729", "#FF2E63", "#FFC23D", "#A48FFF", "#3DF5A7"];
@@ -1246,11 +1258,11 @@
     const form = e.target, kind = form.dataset.form;
     const err = form.querySelector(".form-error"), btn = form.querySelector('[type="submit"]');
     const val = (n) => (form.elements[n]?.value || "").trim();
-    form.querySelectorAll(".invalid").forEach((i) => i.classList.remove("invalid"));
+    form.querySelectorAll(".invalid").forEach((i) => setInvalid(i, false));
     err.hidden = true;
     const fail = (msg, field) => {
       err.textContent = msg; err.hidden = false; shakeEl(err);
-      if (field) { const i = form.elements[field]; i?.classList.add("invalid"); i?.focus(); }
+      if (field) { const i = form.elements[field]; setInvalid(i, true, err); i?.focus(); }
     };
 
     const needCaptcha = TURNSTILE_SITE_KEY && ["signin", "signup", "forgot"].includes(kind);
@@ -1426,11 +1438,15 @@
   function openDemo() {
     if (!user) return requireAuth("submit your demo", "demo");
     const f = $("demoForm");
-    f.reset();
-    f.elements.contact_email.value = user.email || "";
-    if (profile?.favorite_genres?.[0]) f.elements.genre.value = profile.favorite_genres[0];
-    f.querySelectorAll(".invalid").forEach((i) => i.classList.remove("invalid"));
-    f.querySelector('[data-count-for="message"]').textContent = "0 / 1500";
+    // What was typed survives closing the dialog; the form is only cleared after a successful send.
+    if (demoFresh) {
+      demoFresh = false;
+      f.reset();
+      f.elements.contact_email.value = user.email || "";
+      if (profile?.favorite_genres?.[0]) f.elements.genre.value = profile.favorite_genres[0];
+    }
+    f.querySelectorAll(".invalid").forEach((i) => setInvalid(i, false));
+    f.querySelector('[data-count-for="message"]').textContent = f.elements.message.value.length + " / 1500";
     $("demoError").hidden = true;
     demoLastFocus = document.activeElement;
     $("demoModal").hidden = false;
@@ -1445,14 +1461,14 @@
   }
   $("demoModal").addEventListener("click", (e) => { if (e.target.closest("[data-close-demo]")) closeDemo(); });
   $("demoForm").addEventListener("input", (e) => {
-    e.target.classList.remove("invalid");
+    setInvalid(e.target, false);
     if (e.target.name === "message") $("demoForm").querySelector('[data-count-for="message"]').textContent = e.target.value.length + " / 1500";
   });
   $("demoForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target, v = (n) => (f.elements[n].value || "").trim();
     const err = $("demoError");
-    const fail = (msg, field) => { err.textContent = msg; err.hidden = false; shakeEl(err); if (field) { f.elements[field].classList.add("invalid"); f.elements[field].focus(); } };
+    const fail = (msg, field) => { err.textContent = msg; err.hidden = false; shakeEl(err); if (field) { setInvalid(f.elements[field], true, err); f.elements[field].focus(); } };
     err.hidden = true;
     if (!v("band_name")) return fail("Tell us the band or artist name.", "band_name");
     if (!EMAIL_RE.test(v("contact_email"))) return fail("Enter an email we can reach you at.", "contact_email");
@@ -1467,6 +1483,7 @@
     });
     busy(btn, false);
     if (error) return fail(notReady(error) ? "Demo submissions are still being set up. Please try again later." : friendly(error));
+    demoFresh = true;
     closeDemo();
     toast("success", "Demo sent", "Thanks! Track its status in your account.");
     if (view === "account") loadMyDemos();
@@ -1856,6 +1873,7 @@
     return `<form class="nl" data-nl="${where}" novalidate>
       <div class="nl-copy"><span class="hint">Newsletter</span><strong>New stories in your inbox</strong><span class="muted-s">Reviews, news and charts from the heavy scene. No spam, unsubscribe any time.</span></div>
       <div class="nl-row"><input class="input" type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address"><button class="btn btn-forest" type="submit">Subscribe</button></div>
+      <p class="form-error nl-error" role="alert" hidden></p>
       <p class="nl-legal">By subscribing you agree to our <a href="/privacy.html">Privacy policy</a>.</p>
     </form>`;
   }
@@ -1863,17 +1881,23 @@
     const f = e.target.closest("form[data-nl]"); if (!f) return;
     e.preventDefault();
     const input = f.elements.email, email = input.value.trim(), btn = f.querySelector("button");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { input.classList.add("invalid"); shakeEl(input); toast("warning", "Check your email address", "It should look like you@email.com."); return; }
-    input.classList.remove("invalid"); busy(btn, true, "Joining…");
+    const err = f.querySelector(".nl-error");
+    const fail = (msg) => { err.textContent = msg; err.hidden = false; setInvalid(input, true, err); shakeEl(input); input.focus(); };
+    if (!EMAIL_RE.test(email)) return fail("Check your email address. It should look like you@email.com.");
+    setInvalid(input, false); err.hidden = true; busy(btn, true, "Joining…");
     const { error } = await db.rpc("ug_subscribe", { p_email: email, p_source: f.dataset.nl });
     busy(btn, false);
     if (error) {
       const setup = /ug_subscribe|function|schema cache/i.test(error.message || "");
-      toast(setup ? "info" : "error", setup ? "Newsletter opens soon" : "Could not subscribe", setup ? "Sign-ups aren't switched on yet. Please try again later." : error.message, { duration: 6000 });
+      fail(setup ? "Sign-ups aren't switched on yet. Please try again later." : "Couldn't subscribe: " + friendly(error) + " Try again.");
       return;
     }
     f.innerHTML = `<div class="nl-done"><span class="nl-check" aria-hidden="true">✓</span><div><strong>You're on the list</strong><span class="muted-s">We'll send new stories to ${esc(email)}.</span></div></div>`;
     toast("success", "Subscribed", "Thanks for joining the UNDERGROUND newsletter.");
+  });
+  document.addEventListener("input", (e) => {
+    const f = e.target.closest?.("form[data-nl]"); if (!f || !e.target.classList.contains("invalid")) return;
+    setInvalid(e.target, false); f.querySelector(".nl-error").hidden = true;
   });
   if ($("ftNewsletter")) $("ftNewsletter").innerHTML = newsletterHtml("footer");
 

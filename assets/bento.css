@@ -373,6 +373,7 @@ body.locked .main { overflow: hidden; }
 .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .field > span { display: flex; justify-content: space-between; gap: 8px; font: 700 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .field small.count { font-weight: 400; color: var(--faint); }
+.field small.opt { font-weight: 400; color: var(--faint); margin-right: auto; }
 .input { width: 100%; min-height: 46px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--void); color: var(--ink); font: inherit; font-size: 15px; transition: border-color .2s, box-shadow .2s; }
 textarea.input { resize: vertical; line-height: 1.55; }
 .input::placeholder { color: var(--faint); }

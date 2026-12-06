@@ -475,13 +475,13 @@
     <div class="modal-body">
       <p class="muted-p">Send one link to your best song. We listen to every submission and reply if we feature it.</p>
       <div class="form-grid">
-        <label class="field"><span>Band / artist *</span><input class="input" name="band_name" maxlength="120" required autocomplete="off"></label>
-        <label class="field"><span>Country</span><input class="input" name="country" maxlength="80" autocomplete="country-name"></label>
-        <label class="field"><span>Genre</span><select class="input" name="genre" data-genre-select></select></label>
-        <label class="field"><span>Contact email *</span><input class="input" name="contact_email" type="email" required autocomplete="email"></label>
+        <label class="field"><span>Band / artist</span><input class="input" name="band_name" maxlength="120" required autocomplete="off"></label>
+        <label class="field"><span>Country <small class="opt">(optional)</small></span><input class="input" name="country" maxlength="80" autocomplete="country-name"></label>
+        <label class="field"><span>Genre <small class="opt">(optional)</small></span><select class="input" name="genre" data-genre-select></select></label>
+        <label class="field"><span>Contact email</span><input class="input" name="contact_email" type="email" required autocomplete="email"></label>
       </div>
-      <label class="field"><span>Music link *</span><input class="input" name="link" type="url" placeholder="https://youtube.com/… or bandcamp, spotify, soundcloud" required></label>
-      <label class="field"><span>About the music <small class="count" data-count-for="message">0 / 1500</small></span><textarea class="input" name="message" rows="4" maxlength="1500" placeholder="Two or three lines: who you are, what this song is."></textarea></label>
+      <label class="field"><span>Music link</span><input class="input" name="link" type="url" placeholder="https://youtube.com/… or bandcamp, spotify, soundcloud" required></label>
+      <label class="field"><span>About the music <small class="opt">(optional)</small> <small class="count" data-count-for="message">0 / 1500</small></span><textarea class="input" name="message" rows="4" maxlength="1500" placeholder="Two or three lines: who you are, what this song is."></textarea></label>
       <div class="form-error" id="demoError" role="alert" hidden></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
         <button class="btn btn-outline" type="button" data-close-demo>Cancel</button>
@@ -513,7 +513,7 @@
 <script src="/assets/genres.js"></script>
 <script src="/assets/launch.js?v=lm2"></script>
 <script src="/assets/trim.js?v=tr1"></script>
-<script src="/assets/bento.js?v=stage3-ux1"></script>
+<script src="/assets/bento.js?v=stage3-form1"></script>
 <script src="/assets/readers.js?v=rc1" defer></script>
 </body>
 </html>
