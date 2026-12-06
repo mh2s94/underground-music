@@ -39,6 +39,8 @@
   const emit = (name, detail) => { try { document.dispatchEvent(new CustomEvent("ug:" + name, { detail })); } catch (e) { /* listener error must not break the site */ } };
 
   let articles = [];
+  let loadFailed = false; // the story list could not be fetched: show an error with Try again, not "no stories"
+  const loadErrorHtml = () => `<div class="chart-empty" role="alert"><strong>Couldn't load the stories</strong>Check your connection and try again.<div style="margin-top:14px"><button class="btn btn-outline" type="button" data-retry-load>Try again</button></div></div>`;
   let genre = "All";
   let view = "home";
   let lastFocus = null;
@@ -232,7 +234,7 @@
       const fresh = now - new Date(a.published_at) < 14 * DAY;
       const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
       return `<a class="avatar" href="/a/${keyOf(a)}" title="${esc(name)}"><span class="ring"><span class="face">${esc(initials)}${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>${fresh ? '<span class="status" aria-label="New"></span>' : ""}</span><span class="name">${esc(name)}</span></a>`;
-    }).join("") : `<div class="empty-note" style="width:100%">Bands appear here as stories are published.</div>`;
+    }).join("") : loadFailed ? `<div style="width:100%">${loadErrorHtml()}</div>` : `<div class="empty-note" style="width:100%">Bands appear here as stories are published.</div>`;
     fillAvatarRows();
 
     const top = articles[0];
@@ -606,7 +608,7 @@
         <div class="body">${tagHtml(a.genre)}<h3>${esc(a.title)}</h3>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ""}
           <div class="meta"><span>${fmtDate(a.published_at)}</span><span>${readTime(a.content)}</span></div></div>
       </a>`).join("")
-      : `<div class="card pad bento-item" style="grid-column:1/-1"><div class="empty-note">${articles.length ? `No ${esc(genre)} stories yet.` : "No published stories yet. New coverage is on the way."}</div></div>`;
+      : `<div class="card pad bento-item" style="grid-column:1/-1">${loadFailed ? loadErrorHtml() : `<div class="empty-note">${articles.length ? `No ${esc(genre)} stories yet.` : "No published stories yet. New coverage is on the way."}</div>`}</div>`;
     if (animate) stagger($("grid"), 0);
   }
 
@@ -714,12 +716,15 @@
   window.addEventListener("hashchange", route);
 
   // ---- Reader --------------------------------------------------------------
+  // While an article is open, the page behind it is inert: Tab stays inside the dialog (aria-modal).
+  const appShell = document.querySelector(".app") || {};
   async function openArticle(key) {
     let a = articles.find((x) => x.slug === key || String(x.id) === key);
     if (!a) {
       const q = db.from("articles").select(ACOLS).eq("status", "published");
-      const { data } = await (/^[0-9a-f-]{36}$|^\d+$/i.test(key) ? q.eq("id", key) : q.eq("slug", key)).maybeSingle();
+      const { data, error } = await (/^[0-9a-f-]{36}$|^\d+$/i.test(key) ? q.eq("id", key) : q.eq("slug", key)).maybeSingle();
       a = data;
+      if (error && !a) { toast("error", "Couldn't open the story", "Check your connection, then open it again."); history.replaceState(null, "", "/#/" + view); route(); return; }
     }
     if (!a) { toast("warning", "Story not found", "It may have been moved or unpublished."); history.replaceState(null, "", "/#/" + view); route(); return; }
     currentArticle = a;
@@ -739,7 +744,7 @@
       ${a.band_name ? `<a class="band-cta" href="/band/${encodeURIComponent(bandSlug(a.band_name))}"><span class="hint">Band profile</span><strong>More from ${esc(a.band_name)}</strong><span class="arr" aria-hidden="true">→</span></a>` : ""}
       ${newsletterHtml("reader")}`;
     document.title = a.title + " — UNDERGROUND";
-    if ($("reader").hidden) { lastFocus = document.activeElement; $("reader").hidden = false; document.body.classList.add("locked"); }
+    if ($("reader").hidden) { lastFocus = document.activeElement; $("reader").hidden = false; document.body.classList.add("locked"); appShell.inert = true; }
     const sheet = $("reader").querySelector(".reader-sheet");
     sheet.scrollTop = 0; $("readerProgress").style.width = "0";
     sheet.focus({ preventScroll: true });
@@ -747,6 +752,7 @@
   function closeReader(silent) {
     if ($("reader").hidden) return;
     $("reader").hidden = true;
+    appShell.inert = false;
     document.body.classList.remove("locked");
     document.title = "UNDERGROUND — Independent Extreme Music Magazine";
     if (!silent && location.pathname.startsWith("/a/")) history.pushState(null, "", view === "band" && lastBand ? "/band/" + encodeURIComponent(bandSlug(lastBand)) : "/#/" + view);
@@ -772,6 +778,14 @@
   };
 
   // ---- Buttons -------------------------------------------------------------
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-retry-load]");
+    if (!btn || btn.disabled) return;
+    busy(btn, true, "Loading…");
+    await load();
+    renderPills(); renderHome(); renderCoverage(); renderGrid(true); renderAbout();
+    if (!loadFailed) toast("success", "Stories loaded");
+  });
   $("readLatest").onclick = () => { if (articles[0]) go("/a/" + keyOf(articles[0])); else toast("info", "No stories yet", "The first articles are on their way."); };
   document.querySelectorAll("[data-demo]").forEach((b) => b.onclick = () => openDemo());
 
@@ -1362,7 +1376,8 @@
       .select(ACOLS)
       .eq("status", "published").order("published_at", { ascending: false }).limit(60);
     if (error && ACOLS !== ACOLS_BASE) { ACOLS = ACOLS_BASE; return load(); } // database not updated yet
-    if (error) toast("error", "Could not load stories", "Check your connection and refresh the page.");
+    loadFailed = !!error;
+    if (error) toast("error", "Could not load stories", "Check your connection and try again.");
     articles = (data || []).filter((a) => a.published_at);
     emit("data", { type: "articles", count: articles.length });
   }
