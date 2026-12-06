@@ -1383,7 +1383,7 @@
   }
   function hideSplash() {
     const s = $("splash"); if (!s || s.classList.contains("out")) return;
-    if (window.UGLaunch && !reduceMotion) { window.UGLaunch.intro(s); return; } // launch motion (assets/launch.js)
+    if (window.UGLaunch && !reduceMotion && !seenIntro) { window.UGLaunch.intro(s); return; } // launch motion (assets/launch.js), first visit only
     s.classList.add("out");
     setTimeout(() => s.remove(), 750);
   }
@@ -1913,7 +1913,10 @@
   wave($("aboutWave"), 600, 180, 6);
   renderPills(); skeletons();
   document.querySelectorAll("[data-genre-select]").forEach((el) => { el.innerHTML = UGG ? UGG.options("Underground") : GENRES.map((g) => `<option>${esc(g)}</option>`).join(""); });
-  const minSplash = new Promise((r) => setTimeout(r, reduceMotion ? 0 : 900));
+  // Splash: the full intro only on the first visit; returning readers go straight to the stories.
+  let seenIntro = false;
+  try { seenIntro = localStorage.getItem("ug_intro_seen") === "1"; localStorage.setItem("ug_intro_seen", "1"); } catch { /* private mode: show the intro */ }
+  const minSplash = new Promise((r) => setTimeout(r, reduceMotion || seenIntro ? 0 : 400));
   const maxSplash = setTimeout(hideSplash, 3000);
   Promise.all([load(), minSplash]).then(() => {
     clearTimeout(maxSplash);
