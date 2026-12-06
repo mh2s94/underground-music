@@ -25,7 +25,7 @@
   --ug-ink: #F2EEFF;         --ug-ink-rgb: 242 238 255;
   --ug-ink-soft: #D6D0EC;   /* long-form reading text */
   --ug-muted: #A9A3C2;
-  --ug-faint: #7D769E;
+  --ug-faint: #857EA6;   /* 4.5:1+ on every surface up to surface-3 */
 
   /* accent (primary, "neon") and accent-2 (secondary, "UV") */
   --ug-accent: #FF2E63;      --ug-accent-rgb: 255 46 99;
