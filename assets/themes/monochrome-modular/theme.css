@@ -103,7 +103,7 @@ html[data-theme="monochrome-modular"] .demo { background: var(--card); }
 html[data-theme="monochrome-modular"] .demo h3 { font-size: 34px; }
 html[data-theme="monochrome-modular"] .ring-deco { border-color: var(--line-2); box-shadow: none; opacity: .5; animation: none; }
 html[data-theme="monochrome-modular"] .session { border-radius: 6px; }
-html[data-theme="monochrome-modular"] .session img, html[data-theme="monochrome-modular"] .session svg.art, html[data-theme="monochrome-modular"] .cover, html[data-theme="monochrome-modular"] .art-wrap { filter: grayscale(1); }
+html[data-theme="monochrome-modular"] .session img, html[data-theme="monochrome-modular"] .session svg.art, html[data-theme="monochrome-modular"] .cover, html[data-theme="monochrome-modular"] .art-wrap, html[data-theme="monochrome-modular"] .reader-hero { filter: grayscale(1); }
 html[data-theme="monochrome-modular"] .session .play { background: var(--ink); color: var(--bg); box-shadow: none; }
 html[data-theme="monochrome-modular"] .wire .ico, html[data-theme="monochrome-modular"] .wire .ico.warm { border-radius: 4px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
 html[data-theme="monochrome-modular"] .live-dot { background: var(--ink); }
