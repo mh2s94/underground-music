@@ -837,7 +837,7 @@
     try {
       if (navigator.share) await navigator.share({ title: document.title, url: location.href });
       else { await navigator.clipboard.writeText(location.href); toast("success", "Link copied", "Share it anywhere."); }
-    } catch (e) { if (e?.name !== "AbortError") toast("warning", "Could not copy the link", location.href); }
+    } catch (e) { if (e?.name !== "AbortError") toast("warning", "Couldn't copy the link", location.href); }
   };
 
   // ---- Buttons -------------------------------------------------------------
@@ -885,7 +885,7 @@
   }
   function writeBookmarks(items) {
     try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(items)); return true; }
-    catch { toast("error", "Bookmarks could not be saved", "Check available browser storage."); return false; }
+    catch { toast("error", "Couldn't save the story", "Your browser storage is full or blocked. Free up some space, then try again."); return false; }
   }
   function safeImageUrl(value) {
     if (!value) return "";
@@ -907,7 +907,7 @@
   function savedArticlesHtml() {
     const saved = readBookmarks();
     return `<section class="card pad bento-item saved-articles-panel" aria-labelledby="savedArticlesTitle">
-      <div class="card-title"><h2 id="savedArticlesTitle">Saved articles</h2><span class="hint">${saved.length} saved</span></div>
+      <div class="card-title"><h2 id="savedArticlesTitle">Saved articles</h2><span class="hint">${saved.length} ${saved.length === 1 ? "story" : "stories"}</span></div>
       ${saved.length ? `<div class="saved-grid">${saved.map((a) => `
         <article class="card lift acard saved-entry">
           <a class="saved-entry-link" href="/a/${encodeURIComponent(a.slug)}">
@@ -915,7 +915,7 @@
             <div class="body">${tagHtml(a.genre)}<h3>${esc(a.title)}</h3><div class="meta"><span>${esc(a.band || "UNDERGROUND")}</span><span>Saved ${a.saved_at ? fmtDate(a.saved_at) : "recently"}</span></div></div>
           </a>
           <button class="btn btn-outline saved-remove" type="button" data-bookmark-remove="${esc(a.slug)}" aria-label="Remove ${esc(a.title)} from saved articles">Remove</button>
-        </article>`).join("")}</div>` : `<div class="empty-note">No saved stories yet. Use <b>Save</b> on any article to keep it here.</div>`}
+        </article>`).join("")}</div>` : `<div class="empty-note">Nothing here yet. Tap <b>Save</b> on any story to keep it for later.</div>`}
     </section>`;
   }
   let authTab = "signin", pendingEmail = "";
@@ -1192,7 +1192,7 @@
     const box = $("myDemos"); if (!box) return;
     const { data, error } = await db.from("demo_submissions").select("id,band_name,genre,status,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
     if (!$("myDemos")) return;
-    if (error) { box.innerHTML = `<li><div class="empty-note" style="width:100%">${notReady(error) ? "Demo submissions are being set up." : "Could not load your demos."}</div></li>`; return; }
+    if (error) { box.innerHTML = `<li><div class="empty-note" style="width:100%">${notReady(error) ? "Demo submissions are being set up." : "Couldn't load your demos. Refresh the page to try again."}</div></li>`; return; }
     box.innerHTML = (data || []).length ? data.map((d) => `
       <li><div style="min-width:0"><div style="font-weight:700">${esc(d.band_name)}</div><div class="fine">${esc(d.genre || "")} · sent ${fmtDate(d.created_at)}</div></div><span class="status ${esc(d.status)}">${esc(d.status)}</span></li>`).join("")
       : `<li><div class="empty-note" style="width:100%">No demos yet. Send us your best song.</div></li>`;
@@ -1228,7 +1228,7 @@
       if (input.value.trim().toUpperCase() !== "DELETE") { shakeEl(input); toast("warning", "Type DELETE to confirm"); return; }
       busy(t, true, "Deleting…");
       const { error } = await db.rpc("ug_delete_my_account");
-      if (error) { busy(t, false); toast("error", "Could not delete the account", /ug_delete_my_account|schema cache/i.test(error.message || "") ? "This option isn't switched on yet. Email hello@mikasa.me and we'll delete it for you." : error.message, { duration: 9000 }); return; }
+      if (error) { busy(t, false); toast("error", "Couldn't delete your account", /ug_delete_my_account|schema cache/i.test(error.message || "") ? "This option isn't switched on yet. Email hello@mikasa.me and we'll delete it for you." : friendly(error) + " If it keeps failing, email hello@mikasa.me.", { duration: 9000 }); return; }
       await db.auth.signOut();
       toast("success", "Account deleted", "Your account and its data have been removed. Thanks for being part of the scene.", { duration: 8000 });
       return;
@@ -1361,7 +1361,7 @@
     writeBookmarks(readBookmarks().filter((x) => x.slug !== slug));
     if (currentArticle && String(currentArticle.slug || currentArticle.id) === slug) updateSaveBtn();
     renderAccount();
-    toast("success", "Bookmark removed");
+    toast("success", "Removed from saved");
   });
   window.addEventListener("storage", (e) => {
     if (e.key === BOOKMARK_KEY) { updateSaveBtn(); if (view === "account" && !$("view-account").hidden) renderAccount(); }
@@ -1429,7 +1429,7 @@
     }
     const li = del.closest(".c-item");
     const { error } = await db.from("comments").delete().eq("id", li.dataset.id);
-    if (error) return toast("error", "Could not delete comment", friendly(error));
+    if (error) return toast("error", "Couldn't delete the comment", friendly(error));
     li.style.transition = "opacity .25s, transform .25s"; li.style.opacity = "0"; li.style.transform = "translateX(12px)";
     setTimeout(() => { li.remove(); $("cCountBadge").textContent = $("cList").querySelectorAll(".c-item").length; }, 250);
   });
@@ -1501,7 +1501,7 @@
     if (error && /(kind|score)/i.test(error.message || "") && ACOLS.includes(",kind,score")) { ACOLS = ACOLS.replace(",kind,score", ""); return load(); } // optional kind/score columns not applied yet
     if (error && ACOLS !== ACOLS_BASE) { ACOLS = ACOLS_BASE; return load(); }
     loadFailed = !!error;
-    if (error) toast("error", "Could not load stories", "Check your connection and try again.");
+    if (error) toast("error", "Couldn't load the stories", "Check your connection and try again.");
     articles = (data || []).filter((a) => a.published_at);
     emit("data", { type: "articles", count: articles.length });
   }
@@ -1699,7 +1699,7 @@
     paintStars(stars);
     const { error } = await db.from("track_ratings").upsert({ track_id: id, user_id: user.id, stars, updated_at: new Date().toISOString() }, { onConflict: "track_id,user_id" });
     if (error) {
-      toast("error", "Rating not saved", /track_ratings|schema cache|does not exist/i.test(error.message || "") ? "Ratings aren't switched on yet." : error.message, { duration: 6000 });
+      toast("error", "Rating not saved", /track_ratings|schema cache|does not exist/i.test(error.message || "") ? "Ratings aren't switched on yet." : friendly(error), { duration: 6000 });
       showRating(rateFor); return;
     }
     toast("success", `Rated ${stars} star${stars > 1 ? "s" : ""}`, `${rateFor.title} · counts toward the charts.`, { duration: 3000 });
