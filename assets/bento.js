@@ -784,8 +784,6 @@
     }
     if (!a) { toast("warning", "Story not found", "It may have been moved or unpublished."); history.replaceState(null, "", "/#/" + view); route(); return; }
     currentArticle = a;
-    const [related, affiliateHtml] = await Promise.all([getRelatedStories(a), loadAffiliatePicks()]);
-    if (currentArticle !== a) return;
     updateSaveBtn();
     renderComments(a);
     const vid = videoIdOf(a);
@@ -800,9 +798,14 @@
       <div class="prose">${md(a.content, vid)}</div>
       ${Array.isArray(a.tags) && a.tags.length ? `<div class="tags">${a.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}</div>` : ""}
       ${a.band_name ? `<a class="band-cta" href="/band/${encodeURIComponent(bandSlug(a.band_name))}"><span class="hint">Band profile</span><strong>More from ${esc(a.band_name)}</strong><span class="arr" aria-hidden="true">→</span></a>` : ""}
-      ${affiliateHtml}
-      ${related.length ? relatedStoriesHtml(related) : ""}
+      <div id="readerExtras"></div>
       ${newsletterHtml("reader")}`;
+    // Picks and related stories need extra requests: open the story now and add them when they arrive.
+    Promise.all([getRelatedStories(a), loadAffiliatePicks()]).then(([related, affiliateHtml]) => {
+      const box = $("readerExtras");
+      if (currentArticle !== a || !box) return;
+      box.innerHTML = affiliateHtml + (related.length ? relatedStoriesHtml(related) : "");
+    }).catch(() => { /* extras are optional */ });
     document.title = a.title + " — UNDERGROUND";
     if ($("reader").hidden) { lastFocus = document.activeElement; $("reader").hidden = false; document.body.classList.add("locked"); appShell.inert = true; }
     const sheet = $("reader").querySelector(".reader-sheet");
