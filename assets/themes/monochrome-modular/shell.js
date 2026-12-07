@@ -46,6 +46,17 @@
       });
     }
 
+    // Balance the two dashboard columns: the right one (radio, charts, sessions, wire) ran far longer
+    // than the left, leaving a large empty block under "Magazine stats". Move the wire card to the left.
+    var wire = document.getElementById("wire");
+    var wireCard = wire && wire.closest(".card");
+    var leftCol = home && home.querySelector(":scope > .col");
+    if (wireCard && leftCol && wireCard.parentNode !== leftCol) {
+      var wireSpot = { parent: wireCard.parentNode, next: wireCard.nextSibling };
+      leftCol.appendChild(wireCard);
+      undo.push(function () { wireSpot.parent.insertBefore(wireCard, wireSpot.next); });
+    }
+
     var img = null;
     function photo() {
       var UG = window.UG; if (!hero || !UG) return;
