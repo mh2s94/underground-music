@@ -18,7 +18,7 @@
 
     var top = mark(document.createElement("header"));
     top.className = "mm-top";
-    top.innerHTML = '<a class="mm-brand" href="#/" aria-label="UNDERGROUND home">' + MARK +
+    top.innerHTML = '<a class="mm-brand" href="#/">' + MARK +
       '<span><span class="mm-name">UNDERGROUND</span><span class="mm-tag">MUSIC / CULTURE / SCENE</span></span></a>' +
       '<div class="mm-right"><span class="mm-sig" role="status"><i aria-hidden="true"></i><span>Basement signal</span></span>' +
       '<span class="mm-pub">Independent extreme music magazine</span></div>';

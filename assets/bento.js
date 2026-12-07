@@ -837,7 +837,7 @@
     try {
       if (navigator.share) await navigator.share({ title: document.title, url: location.href });
       else { await navigator.clipboard.writeText(location.href); toast("success", "Link copied", "Share it anywhere."); }
-    } catch (e) { if (e?.name !== "AbortError") toast("warning", "Could not copy the link", location.href); }
+    } catch (e) { if (e?.name !== "AbortError") toast("warning", "Couldn't copy the link", location.href); }
   };
 
   // ---- Buttons -------------------------------------------------------------
@@ -885,7 +885,7 @@
   }
   function writeBookmarks(items) {
     try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(items)); return true; }
-    catch { toast("error", "Bookmarks could not be saved", "Check available browser storage."); return false; }
+    catch { toast("error", "Couldn't save the story", "Your browser storage is full or blocked. Free up some space, then try again."); return false; }
   }
   function safeImageUrl(value) {
     if (!value) return "";
@@ -907,7 +907,7 @@
   function savedArticlesHtml() {
     const saved = readBookmarks();
     return `<section class="card pad bento-item saved-articles-panel" aria-labelledby="savedArticlesTitle">
-      <div class="card-title"><h2 id="savedArticlesTitle">Saved articles</h2><span class="hint">${saved.length} saved</span></div>
+      <div class="card-title"><h2 id="savedArticlesTitle">Saved articles</h2><span class="hint">${saved.length} ${saved.length === 1 ? "story" : "stories"}</span></div>
       ${saved.length ? `<div class="saved-grid">${saved.map((a) => `
         <article class="card lift acard saved-entry">
           <a class="saved-entry-link" href="/a/${encodeURIComponent(a.slug)}">
@@ -915,13 +915,14 @@
             <div class="body">${tagHtml(a.genre)}<h3>${esc(a.title)}</h3><div class="meta"><span>${esc(a.band || "UNDERGROUND")}</span><span>Saved ${a.saved_at ? fmtDate(a.saved_at) : "recently"}</span></div></div>
           </a>
           <button class="btn btn-outline saved-remove" type="button" data-bookmark-remove="${esc(a.slug)}" aria-label="Remove ${esc(a.title)} from saved articles">Remove</button>
-        </article>`).join("")}</div>` : `<div class="empty-note">No saved stories yet. Use <b>Save</b> on any article to keep it here.</div>`}
+        </article>`).join("")}</div>` : `<div class="empty-note">Nothing here yet. Tap <b>Save</b> on any story to keep it for later.</div>`}
     </section>`;
   }
   let authTab = "signin", pendingEmail = "";
   let authOpen = false, authAnim = false; // minimal account page: the form opens only after Sign in / Create account
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches; // no auto-focus on phones: the keyboard would cover the form
   let demoLastFocus = null;
+  let demoFresh = true; // the demo form is cleared and prefilled on the next open
   const AUTH_REDIRECT = location.origin + "/?auth=1";
   const DEFAULT_ACCOUNT_ICON = $("accountIcon").innerHTML;
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -939,6 +940,16 @@
     if (/Signups not allowed|signup is disabled/i.test(m)) return "New sign-ups are closed at the moment.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Network error. Check your connection and try again.";
     return m;
+  }
+  // Marks a field invalid for sighted and screen-reader users alike, pointing it at the message.
+  let errSeq = 0;
+  function setInvalid(el, on, err) {
+    if (!el) return;
+    el.classList.toggle("invalid", on);
+    if (on) {
+      el.setAttribute("aria-invalid", "true");
+      if (err) { if (!err.id) err.id = "ugErr" + (++errSeq); el.setAttribute("aria-describedby", err.id); }
+    } else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
   }
   function shakeEl(el) { if (!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
   function busy(btn, on, label) {
@@ -992,6 +1003,7 @@
   }
 
   db.auth.onAuthStateChange((evt, session) => {
+    if (evt === "SIGNED_OUT") demoFresh = true; // never show one account's draft to the next
     const prev = user?.id || null;
     user = session?.user || null;
     if (evt === "PASSWORD_RECOVERY") { recovery = true; location.hash = "/account"; }
@@ -1180,7 +1192,7 @@
     const box = $("myDemos"); if (!box) return;
     const { data, error } = await db.from("demo_submissions").select("id,band_name,genre,status,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
     if (!$("myDemos")) return;
-    if (error) { box.innerHTML = `<li><div class="empty-note" style="width:100%">${notReady(error) ? "Demo submissions are being set up." : "Could not load your demos."}</div></li>`; return; }
+    if (error) { box.innerHTML = `<li><div class="empty-note" style="width:100%">${notReady(error) ? "Demo submissions are being set up." : "Couldn't load your demos. Refresh the page to try again."}</div></li>`; return; }
     box.innerHTML = (data || []).length ? data.map((d) => `
       <li><div style="min-width:0"><div style="font-weight:700">${esc(d.band_name)}</div><div class="fine">${esc(d.genre || "")} · sent ${fmtDate(d.created_at)}</div></div><span class="status ${esc(d.status)}">${esc(d.status)}</span></li>`).join("")
       : `<li><div class="empty-note" style="width:100%">No demos yet. Send us your best song.</div></li>`;
@@ -1216,7 +1228,7 @@
       if (input.value.trim().toUpperCase() !== "DELETE") { shakeEl(input); toast("warning", "Type DELETE to confirm"); return; }
       busy(t, true, "Deleting…");
       const { error } = await db.rpc("ug_delete_my_account");
-      if (error) { busy(t, false); toast("error", "Could not delete the account", /ug_delete_my_account|schema cache/i.test(error.message || "") ? "This option isn't switched on yet. Email hello@mikasa.me and we'll delete it for you." : error.message, { duration: 9000 }); return; }
+      if (error) { busy(t, false); toast("error", "Couldn't delete your account", /ug_delete_my_account|schema cache/i.test(error.message || "") ? "This option isn't switched on yet. Email hello@mikasa.me and we'll delete it for you." : friendly(error) + " If it keeps failing, email hello@mikasa.me.", { duration: 9000 }); return; }
       await db.auth.signOut();
       toast("success", "Account deleted", "Your account and its data have been removed. Thanks for being part of the scene.", { duration: 8000 });
       return;
@@ -1234,7 +1246,7 @@
     }
   });
   acct.addEventListener("input", (e) => {
-    e.target.classList.remove("invalid");
+    setInvalid(e.target, false);
     if (e.target.matches("[data-strength]")) {
       const s = strength(e.target.value);
       const colors = ["#1B1729", "#FF2E63", "#FFC23D", "#A48FFF", "#3DF5A7"];
@@ -1246,11 +1258,11 @@
     const form = e.target, kind = form.dataset.form;
     const err = form.querySelector(".form-error"), btn = form.querySelector('[type="submit"]');
     const val = (n) => (form.elements[n]?.value || "").trim();
-    form.querySelectorAll(".invalid").forEach((i) => i.classList.remove("invalid"));
+    form.querySelectorAll(".invalid").forEach((i) => setInvalid(i, false));
     err.hidden = true;
     const fail = (msg, field) => {
       err.textContent = msg; err.hidden = false; shakeEl(err);
-      if (field) { const i = form.elements[field]; i?.classList.add("invalid"); i?.focus(); }
+      if (field) { const i = form.elements[field]; setInvalid(i, true, err); i?.focus(); }
     };
 
     const needCaptcha = TURNSTILE_SITE_KEY && ["signin", "signup", "forgot"].includes(kind);
@@ -1349,7 +1361,7 @@
     writeBookmarks(readBookmarks().filter((x) => x.slug !== slug));
     if (currentArticle && String(currentArticle.slug || currentArticle.id) === slug) updateSaveBtn();
     renderAccount();
-    toast("success", "Bookmark removed");
+    toast("success", "Removed from saved");
   });
   window.addEventListener("storage", (e) => {
     if (e.key === BOOKMARK_KEY) { updateSaveBtn(); if (view === "account" && !$("view-account").hidden) renderAccount(); }
@@ -1417,7 +1429,7 @@
     }
     const li = del.closest(".c-item");
     const { error } = await db.from("comments").delete().eq("id", li.dataset.id);
-    if (error) return toast("error", "Could not delete comment", friendly(error));
+    if (error) return toast("error", "Couldn't delete the comment", friendly(error));
     li.style.transition = "opacity .25s, transform .25s"; li.style.opacity = "0"; li.style.transform = "translateX(12px)";
     setTimeout(() => { li.remove(); $("cCountBadge").textContent = $("cList").querySelectorAll(".c-item").length; }, 250);
   });
@@ -1426,11 +1438,15 @@
   function openDemo() {
     if (!user) return requireAuth("submit your demo", "demo");
     const f = $("demoForm");
-    f.reset();
-    f.elements.contact_email.value = user.email || "";
-    if (profile?.favorite_genres?.[0]) f.elements.genre.value = profile.favorite_genres[0];
-    f.querySelectorAll(".invalid").forEach((i) => i.classList.remove("invalid"));
-    f.querySelector('[data-count-for="message"]').textContent = "0 / 1500";
+    // What was typed survives closing the dialog; the form is only cleared after a successful send.
+    if (demoFresh) {
+      demoFresh = false;
+      f.reset();
+      f.elements.contact_email.value = user.email || "";
+      if (profile?.favorite_genres?.[0]) f.elements.genre.value = profile.favorite_genres[0];
+    }
+    f.querySelectorAll(".invalid").forEach((i) => setInvalid(i, false));
+    f.querySelector('[data-count-for="message"]').textContent = f.elements.message.value.length + " / 1500";
     $("demoError").hidden = true;
     demoLastFocus = document.activeElement;
     $("demoModal").hidden = false;
@@ -1445,14 +1461,14 @@
   }
   $("demoModal").addEventListener("click", (e) => { if (e.target.closest("[data-close-demo]")) closeDemo(); });
   $("demoForm").addEventListener("input", (e) => {
-    e.target.classList.remove("invalid");
+    setInvalid(e.target, false);
     if (e.target.name === "message") $("demoForm").querySelector('[data-count-for="message"]').textContent = e.target.value.length + " / 1500";
   });
   $("demoForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target, v = (n) => (f.elements[n].value || "").trim();
     const err = $("demoError");
-    const fail = (msg, field) => { err.textContent = msg; err.hidden = false; shakeEl(err); if (field) { f.elements[field].classList.add("invalid"); f.elements[field].focus(); } };
+    const fail = (msg, field) => { err.textContent = msg; err.hidden = false; shakeEl(err); if (field) { setInvalid(f.elements[field], true, err); f.elements[field].focus(); } };
     err.hidden = true;
     if (!v("band_name")) return fail("Tell us the band or artist name.", "band_name");
     if (!EMAIL_RE.test(v("contact_email"))) return fail("Enter an email we can reach you at.", "contact_email");
@@ -1467,6 +1483,7 @@
     });
     busy(btn, false);
     if (error) return fail(notReady(error) ? "Demo submissions are still being set up. Please try again later." : friendly(error));
+    demoFresh = true;
     closeDemo();
     toast("success", "Demo sent", "Thanks! Track its status in your account.");
     if (view === "account") loadMyDemos();
@@ -1484,7 +1501,7 @@
     if (error && /(kind|score)/i.test(error.message || "") && ACOLS.includes(",kind,score")) { ACOLS = ACOLS.replace(",kind,score", ""); return load(); } // optional kind/score columns not applied yet
     if (error && ACOLS !== ACOLS_BASE) { ACOLS = ACOLS_BASE; return load(); }
     loadFailed = !!error;
-    if (error) toast("error", "Could not load stories", "Check your connection and try again.");
+    if (error) toast("error", "Couldn't load the stories", "Check your connection and try again.");
     articles = (data || []).filter((a) => a.published_at);
     emit("data", { type: "articles", count: articles.length });
   }
@@ -1682,7 +1699,7 @@
     paintStars(stars);
     const { error } = await db.from("track_ratings").upsert({ track_id: id, user_id: user.id, stars, updated_at: new Date().toISOString() }, { onConflict: "track_id,user_id" });
     if (error) {
-      toast("error", "Rating not saved", /track_ratings|schema cache|does not exist/i.test(error.message || "") ? "Ratings aren't switched on yet." : error.message, { duration: 6000 });
+      toast("error", "Rating not saved", /track_ratings|schema cache|does not exist/i.test(error.message || "") ? "Ratings aren't switched on yet." : friendly(error), { duration: 6000 });
       showRating(rateFor); return;
     }
     toast("success", `Rated ${stars} star${stars > 1 ? "s" : ""}`, `${rateFor.title} · counts toward the charts.`, { duration: 3000 });
@@ -1856,6 +1873,7 @@
     return `<form class="nl" data-nl="${where}" novalidate>
       <div class="nl-copy"><span class="hint">Newsletter</span><strong>New stories in your inbox</strong><span class="muted-s">Reviews, news and charts from the heavy scene. No spam, unsubscribe any time.</span></div>
       <div class="nl-row"><input class="input" type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address"><button class="btn btn-forest" type="submit">Subscribe</button></div>
+      <p class="form-error nl-error" role="alert" hidden></p>
       <p class="nl-legal">By subscribing you agree to our <a href="/privacy.html">Privacy policy</a>.</p>
     </form>`;
   }
@@ -1863,17 +1881,23 @@
     const f = e.target.closest("form[data-nl]"); if (!f) return;
     e.preventDefault();
     const input = f.elements.email, email = input.value.trim(), btn = f.querySelector("button");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { input.classList.add("invalid"); shakeEl(input); toast("warning", "Check your email address", "It should look like you@email.com."); return; }
-    input.classList.remove("invalid"); busy(btn, true, "Joining…");
+    const err = f.querySelector(".nl-error");
+    const fail = (msg) => { err.textContent = msg; err.hidden = false; setInvalid(input, true, err); shakeEl(input); input.focus(); };
+    if (!EMAIL_RE.test(email)) return fail("Check your email address. It should look like you@email.com.");
+    setInvalid(input, false); err.hidden = true; busy(btn, true, "Joining…");
     const { error } = await db.rpc("ug_subscribe", { p_email: email, p_source: f.dataset.nl });
     busy(btn, false);
     if (error) {
       const setup = /ug_subscribe|function|schema cache/i.test(error.message || "");
-      toast(setup ? "info" : "error", setup ? "Newsletter opens soon" : "Could not subscribe", setup ? "Sign-ups aren't switched on yet. Please try again later." : error.message, { duration: 6000 });
+      fail(setup ? "Sign-ups aren't switched on yet. Please try again later." : "Couldn't subscribe: " + friendly(error) + " Try again.");
       return;
     }
     f.innerHTML = `<div class="nl-done"><span class="nl-check" aria-hidden="true">✓</span><div><strong>You're on the list</strong><span class="muted-s">We'll send new stories to ${esc(email)}.</span></div></div>`;
     toast("success", "Subscribed", "Thanks for joining the UNDERGROUND newsletter.");
+  });
+  document.addEventListener("input", (e) => {
+    const f = e.target.closest?.("form[data-nl]"); if (!f || !e.target.classList.contains("invalid")) return;
+    setInvalid(e.target, false); f.querySelector(".nl-error").hidden = true;
   });
   if ($("ftNewsletter")) $("ftNewsletter").innerHTML = newsletterHtml("footer");
 

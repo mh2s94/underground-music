@@ -32,9 +32,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://lhhmzfwjznlwkentbakv.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
-<script src="/assets/theme/schema.js?v=t6"></script>
+<script src="/assets/theme/schema.js?v=t7"></script>
 <script src="/assets/theme/runtime.js?v=t4"></script>
-<link rel="stylesheet" href="/assets/bento.css?v=stage3-lay1">
+<link rel="stylesheet" href="/assets/bento.css?v=stage3-a11y">
 <link rel="stylesheet" href="/assets/launch.css?v=t1">
 <link rel="stylesheet" href="/assets/account.css?v=t1">
 </head>
@@ -219,7 +219,7 @@
         <div class="profile-body">
           <div class="profile-id">
             <div class="profile-emblem"><svg class="glitch-wave-mark" width="56" height="35" viewBox="0 0 64 40" fill="none" role="img" aria-hidden="true" focusable="false"><path d="M2 20h7l5-11 7 22 7-17 6 10 7-16 7 24 6-12h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></div>
-            <div><h1>UNDERGROUND</h1><p>Independent extreme music culture</p></div>
+            <div><h1>UNDERGROUND</h1><p>Reviews, news and new bands from the heavy scene</p></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <button class="btn btn-outline" type="button" data-contact>Contact</button>
@@ -475,13 +475,13 @@
     <div class="modal-body">
       <p class="muted-p">Send one link to your best song. We listen to every submission and reply if we feature it.</p>
       <div class="form-grid">
-        <label class="field"><span>Band / artist *</span><input class="input" name="band_name" maxlength="120" required autocomplete="off"></label>
-        <label class="field"><span>Country</span><input class="input" name="country" maxlength="80" autocomplete="country-name"></label>
-        <label class="field"><span>Genre</span><select class="input" name="genre" data-genre-select></select></label>
-        <label class="field"><span>Contact email *</span><input class="input" name="contact_email" type="email" required autocomplete="email"></label>
+        <label class="field"><span>Band / artist</span><input class="input" name="band_name" maxlength="120" required autocomplete="off"></label>
+        <label class="field"><span>Country <small class="opt">(optional)</small></span><input class="input" name="country" maxlength="80" autocomplete="country-name"></label>
+        <label class="field"><span>Genre <small class="opt">(optional)</small></span><select class="input" name="genre" data-genre-select></select></label>
+        <label class="field"><span>Contact email</span><input class="input" name="contact_email" type="email" required autocomplete="email"></label>
       </div>
-      <label class="field"><span>Music link *</span><input class="input" name="link" type="url" placeholder="https://youtube.com/… or bandcamp, spotify, soundcloud" required></label>
-      <label class="field"><span>About the music <small class="count" data-count-for="message">0 / 1500</small></span><textarea class="input" name="message" rows="4" maxlength="1500" placeholder="Two or three lines: who you are, what this song is."></textarea></label>
+      <label class="field"><span>Music link</span><input class="input" name="link" type="url" placeholder="https://youtube.com/… or bandcamp, spotify, soundcloud" required></label>
+      <label class="field"><span>About the music <small class="opt">(optional)</small> <small class="count" data-count-for="message">0 / 1500</small></span><textarea class="input" name="message" rows="4" maxlength="1500" placeholder="Two or three lines: who you are, what this song is."></textarea></label>
       <div class="form-error" id="demoError" role="alert" hidden></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
         <button class="btn btn-outline" type="button" data-close-demo>Cancel</button>
@@ -513,7 +513,7 @@
 <script src="/assets/genres.js"></script>
 <script src="/assets/launch.js?v=lm2"></script>
 <script src="/assets/trim.js?v=tr1"></script>
-<script src="/assets/bento.js?v=stage3-ux1"></script>
+<script src="/assets/bento.js?v=stage3-copy1"></script>
 <script src="/assets/readers.js?v=rc1" defer></script>
 </body>
 </html>
