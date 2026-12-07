@@ -30,22 +30,31 @@ function selectors(css, id) {
   return bad;
 }
 
-t("catalogue: exactly one permanent Monochrome Modular theme", () => {
+const IDS = ["monochrome-modular", "signal-press"];
+t("catalogue: Monochrome Modular (permanent default) and Signal Press", () => {
   assert.strictEqual(S.DEFAULT_THEME, "monochrome-modular");
-  assert.deepStrictEqual(S.THEMES.map((x) => x.id), ["monochrome-modular"]);
-  assert.deepStrictEqual([...S.READY], ["monochrome-modular"]);
-  assert.strictEqual(S.THEMES[0].css, true);
-  assert.strictEqual(S.THEMES[0].js, true);
+  assert.deepStrictEqual(S.THEMES.map((x) => x.id), IDS);
+  assert.deepStrictEqual([...S.READY], IDS);
+  for (const th of S.THEMES) { assert.strictEqual(th.css, true); assert.strictEqual(th.js, true); }
 });
 t("schema rejects every legacy or unknown theme id and falls back to Monochrome Modular", () => {
+  assert.strictEqual(S.sanitizeConfig({ theme: "signal-press", tokens: {} }).theme, "signal-press");
   for (const id of ["neon-bento", "front-page", "the-pit", "setlist", "mosh-grid", "control-room", "main-stage", "xerox-zine", "index", "frequency", "scene-atlas", "unknown"])
     assert.strictEqual(S.sanitizeConfig({ theme: id, tokens: {} }).theme, S.DEFAULT_THEME, id);
   assert.strictEqual(S.sanitizeConfig({ theme: S.DEFAULT_THEME, tokens: {} }).theme, S.DEFAULT_THEME);
 });
-t("database theme allow-list contains only Monochrome Modular", () => {
+t("database theme allow-list contains only the catalogue's themes", () => {
   const sql = fs.readFileSync(R + "supabase/themes.sql", "utf8");
   assert.match(sql, /select p_id = 'monochrome-modular'/);
   assert.doesNotMatch(sql, /'neon-bento'|'front-page'|'the-pit'|'scene-atlas'/);
+  const sp = fs.readFileSync(R + "supabase/theme-signal-press.sql", "utf8");
+  assert.match(sp, /select p_id in \('monochrome-modular', 'signal-press'\)/);
+});
+t("Signal Press keeps text readable: ink on paper and the red accent pass 4.5:1", () => {
+  const sp = S.base("signal-press");
+  assert.ok(S.contrast(sp.ink, sp.bg) >= 7);
+  assert.ok(S.contrast(sp.accent, sp.bg) >= 4.5);
+  assert.ok(S.contrast(sp.faint, sp.surface) >= 4.5);
 });
 t("default token baseline is the Monochrome Modular design system", () => {
   assert.strictEqual(S.base(S.DEFAULT_THEME).bg, "#080808");
@@ -53,22 +62,25 @@ t("default token baseline is the Monochrome Modular design system", () => {
   assert.strictEqual(S.base(S.DEFAULT_THEME).radius, 8);
   assert.ok(S.contrast(S.DEFAULTS.ink, S.DEFAULTS.bg) >= 7);
 });
-t("only Monochrome Modular CSS and shell files remain", () => {
+t("only catalogue themes have CSS and shell files", () => {
   const dirs = fs.readdirSync(R + "assets/themes").filter((x) => fs.statSync(R + "assets/themes/" + x).isDirectory());
-  assert.deepStrictEqual(dirs, ["monochrome-modular"]);
-  assert.ok(fs.existsSync(R + "assets/themes/monochrome-modular/theme.css"));
-  assert.ok(fs.existsSync(R + "assets/themes/monochrome-modular/shell.js"));
+  assert.deepStrictEqual(dirs.sort(), IDS);
+  for (const id of IDS) { assert.ok(fs.existsSync(R + `assets/themes/${id}/theme.css`)); assert.ok(fs.existsSync(R + `assets/themes/${id}/shell.js`)); }
 });
-t("theme CSS selectors are scoped to the sole theme", () => {
-  const css = stripComments(fs.readFileSync(R + "assets/themes/monochrome-modular/theme.css", "utf8"));
-  assert.deepStrictEqual(selectors(css, S.DEFAULT_THEME), []);
+t("theme CSS selectors are scoped to their own theme", () => {
+  for (const id of IDS) {
+    const css = stripComments(fs.readFileSync(R + `assets/themes/${id}/theme.css`, "utf8"));
+    assert.deepStrictEqual(selectors(css, id), [], id);
+  }
 });
-t("shell registers only Monochrome Modular and uses the approved site API", () => {
-  const js = fs.readFileSync(R + "assets/themes/monochrome-modular/shell.js", "utf8");
-  assert.ok(js.includes('var ID = "monochrome-modular";'));
-  assert.ok(js.includes("registerShell(ID, mount)"));
-  for (const bad of [/fetch\(/, /XMLHttpRequest/, /supabase/i, /localStorage|sessionStorage|document\.cookie/, /\beval\(|new Function/, /import\(/])
-    assert.ok(!bad.test(js), String(bad));
+t("each shell registers only itself and uses the approved site API", () => {
+  for (const id of IDS) {
+    const js = fs.readFileSync(R + `assets/themes/${id}/shell.js`, "utf8");
+    assert.ok(js.includes(`var ID = "${id}";`), id);
+    assert.ok(js.includes("registerShell(ID, mount)"), id);
+    for (const bad of [/fetch\(/, /XMLHttpRequest/, /supabase/i, /localStorage|sessionStorage|document\.cookie/, /\beval\(|new Function/, /import\(/])
+      assert.ok(!bad.test(js), id + " " + String(bad));
+  }
 });
 t("branding references the PNG icon set and 1200x630 OG image", () => {
   const html = fs.readFileSync(R + "index.html", "utf8");
@@ -78,4 +90,4 @@ t("branding references the PNG icon set and 1200x630 OG image", () => {
   assert.ok(html.includes("/assets/og.png"));
   assert.ok(manifest.includes("/assets/icon-192.png") && manifest.includes("/assets/icon-512.png"));
 });
-console.log(`\n${n} single-theme tests passed`);
+console.log(`\n${n} theme tests passed`);

@@ -970,6 +970,7 @@
   function updateNav() {
     $("accountIcon").innerHTML = user ? `<span class="nav-avatar">${esc(initials(myName()))}</span>` : DEFAULT_ACCOUNT_ICON;
     $("accountTip").textContent = user ? myName() : "Sign in";
+    $("accountNav").setAttribute("aria-label", user ? myName() + ", account" : "Sign in"); // the name holds the visible label
     $("accountNav").setAttribute("aria-label", user ? "Your account" : "Sign in or create account");
     $("adminLink").hidden = !isAdmin;
   }

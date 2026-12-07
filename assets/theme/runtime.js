@@ -28,6 +28,8 @@
     for (var i = 0; i < S.THEMES.length; i++) if (S.THEMES[i].id === id) return S.THEMES[i];
     return null;
   }
+  // A theme may be used only when the catalogue lists it as ready (its files exist and passed the checks).
+  function ready(id) { var m = meta(String(id)); return !!(m && m.status === "ready"); }
 
   // Theme shells (assets/themes/<id>/shell.js) register a mount function here. A shell adds
   // theme-only parts (masthead, menus, map) built from window.UG only; everything it adds carries
@@ -61,7 +63,7 @@
     else run();
   }
   function registerShell(id, fn) {
-    if (String(id) !== S.DEFAULT_THEME || typeof fn !== "function") return;
+    if (!ready(id) || typeof fn !== "function") return;
     shells[id] = fn;
     if (root.getAttribute("data-theme") === id) mountShell(id);
   }
@@ -123,7 +125,7 @@
   function load(id, opts) {
     opts = opts || {};
     var version = String(opts.version || "0").replace(/[^0-9a-zA-Z.-]/g, "").slice(0, 32) || "0";
-    var m = String(id) === S.DEFAULT_THEME ? meta(id) : meta(S.DEFAULT_THEME);
+    var m = ready(id) ? meta(id) : meta(S.DEFAULT_THEME);
     if (!m || m.status !== "ready") { fallback("default-theme-unavailable"); return Promise.resolve(S.DEFAULT_THEME); }
 
     clearTheme();
@@ -169,7 +171,7 @@
   (function boot() {
     var id = root.getAttribute("data-theme");
     if (!id) { load(S.DEFAULT_THEME, { version: "0" }); return; }
-    var m = id === S.DEFAULT_THEME ? meta(id) : null;
+    var m = ready(id) ? meta(id) : null;
     if (!m || m.status !== "ready") { load(S.DEFAULT_THEME, { version: "0" }); return; }
     state.theme = m.id;
     state.version = root.getAttribute("data-theme-version") || "0";

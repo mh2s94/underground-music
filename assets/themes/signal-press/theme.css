@@ -1,0 +1,230 @@
+/* 02 · Signal Press — the magazine as a printed music weekly: white paper, black ink and one
+   signal red, hairline rules instead of glowing boxes, a nameplate masthead with the navigation
+   on one line (a tab bar on phones), the newest story's cover in full colour as the lead
+   photograph, sentence-case Rethink Sans throughout. No glow, no scanlines, no violet.
+   Content, data and interactions are the site's own; only presentation changes. */
+
+/* tokens: the whole palette lives here so the theme never depends on stored overrides */
+html[data-theme="signal-press"] {
+  --ug-void: #FFFFFF;      --ug-void-rgb: 255 255 255;
+  --ug-bg: #FFFFFF;        --ug-bg-rgb: 255 255 255;
+  --ug-shell: #FFFFFF;
+  --ug-surface: #F4F4F2;   --ug-surface-rgb: 244 244 242;
+  --ug-surface-2: #EBEBE8;
+  --ug-surface-3: #E0E0DC;
+  --ug-line: #DADAD6;
+  --ug-line-2: #A9A9A4;
+  --ug-ink: #0A0A0A;       --ug-ink-rgb: 10 10 10;
+  --ug-ink-soft: #1F1F1F;
+  --ug-muted: #4D4D4D;
+  --ug-faint: #636360;
+  --ug-accent: #D92B21;    --ug-accent-rgb: 217 43 33;
+  --ug-accent-hi: #B5201A;
+  --ug-accent-tint: #D92B21;
+  --ug-on-accent: #FFFFFF;
+  --ug-accent-2: #0A0A0A;  --ug-accent-2-rgb: 10 10 10;
+  --ug-accent-2-hi: #0A0A0A; --ug-accent-2-hi-rgb: 10 10 10;
+  --ug-accent-2-tint: #0A0A0A;
+  --ug-ok: #17784A;        --ug-ok-rgb: 23 120 74;
+  --ug-warn: #A65A00;      --ug-warn-rgb: 166 90 0;
+  --ug-font-display: "Rethink Sans", "Helvetica Neue", Arial, sans-serif;
+  --ug-font-body: "Rethink Sans", "Helvetica Neue", Arial, sans-serif;
+  --ug-font-mono: "Rethink Sans", "Helvetica Neue", Arial, sans-serif;
+  --ug-radius: 6px;
+  --ug-scanlines: 0;
+  /* the short aliases resolve at :root, so they are set again here */
+  --void: var(--ug-void); --bg: var(--ug-bg); --shell: var(--ug-shell); --card: var(--ug-surface); --card-2: var(--ug-surface-2); --card-3: var(--ug-surface-3);
+  --line: var(--ug-line); --line-2: var(--ug-line-2); --ink: var(--ug-ink); --muted: var(--ug-muted); --faint: var(--ug-faint);
+  --neon: var(--ug-accent); --neon-hi: var(--ug-accent-hi); --neon-soft: rgb(var(--ug-accent-rgb) / .08); --neon-glow: none;
+  --uv: var(--ug-accent-2); --uv-hi: var(--ug-accent-2-hi); --uv-soft: rgb(var(--ug-ink-rgb) / .05); --uv-glow: none;
+  --on-neon: var(--ug-on-accent); --ok: var(--ug-ok); --warn: var(--ug-warn);
+  --display: var(--ug-font-display); --font: var(--ug-font-body); --mono: var(--ug-font-mono);
+  --r-card: var(--ug-radius);
+  color-scheme: light;
+}
+/* the player, now-playing card and the account amp head stay black: an inverse band on the paper */
+html[data-theme="signal-press"] .player, html[data-theme="signal-press"] .np, html[data-theme="signal-press"] .cut-end, html[data-theme="signal-press"] #view-account .card {
+  --ug-void-rgb: 0 0 0; --ug-surface-rgb: 20 20 20; --ug-ink-rgb: 255 255 255;
+  --ug-ink: #FFFFFF; --ug-ink-soft: #E8E8E8; --ug-muted: #BDBDBD; --ug-faint: #9A9A9A; --ug-surface: #141414; --ug-surface-2: #1E1E1E; --ug-line: #2E2E2E; --ug-line-2: #4A4A4A;
+  --void: #000; --card: #141414; --card-2: #1E1E1E; --card-3: #2A2A2A; --line: #2E2E2E; --line-2: #4A4A4A;
+  --ink: #FFFFFF; --muted: #BDBDBD; --faint: #9A9A9A; --ok: #FFFFFF; --ug-ok-rgb: 255 255 255;
+  color-scheme: dark;
+  --ug-accent-2-tint: #FFFFFF; --uv: #FFFFFF; --uv-hi: #FFFFFF;
+  color: var(--ink);
+}
+html[data-theme="signal-press"] #view-account .card.pad { padding: clamp(22px, 3vw, 32px); padding-top: 78px; }
+
+/* sentence case and plain tracking everywhere; the display face sets its own */
+html[data-theme="signal-press"] body * { text-transform: none !important; letter-spacing: 0 !important; text-shadow: none !important; }
+html[data-theme="signal-press"] body::after { display: none; }
+html[data-theme="signal-press"] body { background: var(--void); font-size: 16px; }
+html[data-theme="signal-press"] .neon-txt, html[data-theme="signal-press"] .uv-txt { color: inherit; animation: none; }
+html[data-theme="signal-press"] h1, html[data-theme="signal-press"] h2, html[data-theme="signal-press"] h3 { font-family: var(--display); font-weight: 500; letter-spacing: -.025em !important; }
+html[data-theme="signal-press"] ::selection { background: var(--neon); color: #fff; }
+html[data-theme="signal-press"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* frame: the page is the paper, no floating window */
+html[data-theme="signal-press"] .app { inset: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+@media (min-width: 761px) { html[data-theme="signal-press"] .app { flex-direction: column; } }
+html[data-theme="signal-press"] .main { background: var(--bg); }
+html[data-theme="signal-press"] .view { max-width: 1320px; padding: 28px 32px 120px; }
+
+/* navigation: one line under the nameplate on wide screens */
+@media (min-width: 761px) {
+  html[data-theme="signal-press"] .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; gap: 24px; padding: 0 max(20px, calc((100% - 1320px) / 2 + 20px)); background: var(--bg); border-right: 0; border-bottom: 1px solid var(--ink); order: 0; }
+  html[data-theme="signal-press"] .sidebar .emblem { display: none; }
+  html[data-theme="signal-press"] .nav { flex-direction: row; gap: 4px; }
+  html[data-theme="signal-press"] .nav-pill { display: none; }
+  html[data-theme="signal-press"] .nav-btn { width: auto; height: 52px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 0; color: var(--muted); }
+  html[data-theme="signal-press"] .nav-btn svg { width: 18px; height: 18px; }
+  html[data-theme="signal-press"] .nav-tip { position: static; transform: none; opacity: 1; background: none; border: 0; padding: 0; color: inherit; font: 500 15px/1 var(--font); box-shadow: none; pointer-events: none; }
+  html[data-theme="signal-press"] .nav-btn[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--neon); }
+  html[data-theme="signal-press"] .sidebar-foot { margin: 0 0 0 auto; }
+}
+html[data-theme="signal-press"] .nav-btn { transition: color .2s, box-shadow .2s; }
+html[data-theme="signal-press"] .nav-btn:hover { color: var(--ink); }
+html[data-theme="signal-press"] .sidebar-foot a { color: var(--muted); }
+html[data-theme="signal-press"] .sidebar-foot a:hover { color: var(--ink); box-shadow: none; }
+@media (max-width: 760px) {
+  html[data-theme="signal-press"] .sidebar { background: var(--bg); border-top: 1px solid var(--ink); }
+  html[data-theme="signal-press"] .nav-pill { background: var(--ink); box-shadow: none; border-radius: 6px; }
+  html[data-theme="signal-press"] .nav-btn { color: var(--muted); }
+  html[data-theme="signal-press"] .nav-btn[aria-current="page"] { color: #fff; }
+  html[data-theme="signal-press"] .view { padding: 16px 16px 140px; }
+}
+html[data-theme="signal-press"] .nav-avatar { background: var(--card-2); color: var(--ink); box-shadow: none; }
+
+/* masthead (shell.js) */
+html[data-theme="signal-press"] .sp-mast { max-width: 1320px; margin: 0 auto; padding: 26px 32px 0; }
+html[data-theme="signal-press"] .sp-mast-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 14px; border-bottom: 4px solid var(--ink); }
+html[data-theme="signal-press"] .sp-name { display: block; color: var(--ink); font: 400 clamp(44px, 7.4vw, 104px)/.86 var(--display); letter-spacing: -.045em !important; text-decoration: none; }
+html[data-theme="signal-press"] .sp-name b { color: var(--neon); font-weight: inherit; }
+html[data-theme="signal-press"] .sp-meta { display: grid; gap: 4px; justify-items: end; text-align: right; color: var(--muted); font-size: 14px; line-height: 1.35; padding-bottom: 6px; }
+html[data-theme="signal-press"] .sp-meta strong { color: var(--ink); font-weight: 600; }
+html[data-theme="signal-press"] .sp-air { display: inline-flex; align-items: center; gap: 8px; }
+html[data-theme="signal-press"] .sp-air i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+html[data-theme="signal-press"] .sp-air.on i { background: var(--neon); animation: spBlink 1.2s steps(2) infinite; }
+@keyframes spBlink { 50% { opacity: .25; } }
+@media (max-width: 760px) {
+  html[data-theme="signal-press"] .sp-mast { padding: 18px 16px 0; }
+  html[data-theme="signal-press"] .sp-mast-row { flex-direction: column; align-items: flex-start; gap: 10px; border-bottom-width: 3px; }
+  html[data-theme="signal-press"] .sp-meta { justify-items: start; text-align: left; padding: 0; }
+}
+
+/* cards become ruled panels */
+html[data-theme="signal-press"] .card { background: var(--bg); border: 0; border-top: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-theme="signal-press"] .card.pad { padding: 18px 0 8px; }
+html[data-theme="signal-press"] .home, html[data-theme="signal-press"] .col, html[data-theme="signal-press"] .row-2 { gap: 28px 40px; }
+html[data-theme="signal-press"] .card-title { align-items: baseline; }
+html[data-theme="signal-press"] .card-title h2, html[data-theme="signal-press"] .card h3 { font: 500 26px/1.1 var(--display); }
+html[data-theme="signal-press"] .hint, html[data-theme="signal-press"] .kpi-sub { font: 400 13.5px/1.35 var(--font); color: var(--faint); }
+html[data-theme="signal-press"] .link { color: var(--ink); font: 500 14px/1 var(--font); text-decoration: underline; text-decoration-color: var(--neon); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+html[data-theme="signal-press"] .link:hover { color: var(--neon); }
+html[data-theme="signal-press"] .kpi { font: 400 64px/1 var(--display); letter-spacing: -.04em !important; color: var(--ink); }
+@media (hover: hover) {
+  html[data-theme="signal-press"] .card.lift:hover { transform: translateY(-2px); box-shadow: none; border-color: var(--neon); }
+}
+html[data-theme="signal-press"] .ticker { display: none; }
+html[data-theme="signal-press"] .ring-deco { display: none; }
+html[data-theme="signal-press"] .stat { background: none; border: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 4px 0 4px 16px; }
+html[data-theme="signal-press"] .avatar .ring { background: var(--ink); padding: 1.5px; box-shadow: none !important; }
+
+/* buttons: one solid red, one ink outline */
+html[data-theme="signal-press"] .btn { font: 600 15px/1 var(--font); border-radius: 6px; min-height: 48px; padding: 0 22px; }
+html[data-theme="signal-press"] .btn-white, html[data-theme="signal-press"] .btn-forest, html[data-theme="signal-press"] .btn-primary { background: var(--neon); color: #fff; border-color: var(--neon); }
+html[data-theme="signal-press"] .btn-white:hover, html[data-theme="signal-press"] .btn-forest:hover { background: var(--neon-hi); border-color: var(--neon-hi); box-shadow: none; }
+html[data-theme="signal-press"] .btn-ghost-dark, html[data-theme="signal-press"] .btn-outline { background: transparent; color: var(--ink); border-color: var(--ink); }
+html[data-theme="signal-press"] .btn-ghost-dark:hover, html[data-theme="signal-press"] .btn-outline:hover { background: var(--ink); color: #fff; box-shadow: none; }
+html[data-theme="signal-press"] .icon-btn { border-color: var(--line-2); border-radius: 6px; }
+html[data-theme="signal-press"] .icon-btn:hover { border-color: var(--ink); box-shadow: none; }
+html[data-theme="signal-press"] .pill { font: 500 14px/1 var(--font); border-radius: 999px; border-color: var(--line-2); color: var(--ink); }
+html[data-theme="signal-press"] .pill:hover { border-color: var(--ink); }
+html[data-theme="signal-press"] .pill[aria-pressed="true"], html[data-theme="signal-press"] .genre-picker .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
+html[data-theme="signal-press"] .tag { font: 600 12px/1 var(--font); border-radius: 4px; background: var(--ink); color: #fff; box-shadow: none; }
+html[data-theme="signal-press"] .tag.warm { background: var(--neon); color: #fff; }
+
+/* lead: the hero as a front page, text left, the newest cover in colour right */
+html[data-theme="signal-press"] .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto auto 1fr; gap: 18px 40px; align-content: start; min-height: 0; padding: 22px 0 0; background: var(--bg); border-top: 0; overflow: visible; }
+html[data-theme="signal-press"] .hero .floor, html[data-theme="signal-press"] .hero .cam, html[data-theme="signal-press"] .hero .rec, html[data-theme="signal-press"] .hero-vid { display: none; }
+html[data-theme="signal-press"] .hero .badge-dark { grid-column: 1; color: var(--neon); font: 600 14px/1 var(--font); }
+html[data-theme="signal-press"] .badge-dark i { background: var(--neon); box-shadow: none; }
+html[data-theme="signal-press"] .hero h1 { grid-column: 1; font: 400 clamp(52px, 5.4vw, 84px)/.95 var(--display); letter-spacing: -.045em !important; color: var(--ink); }
+html[data-theme="signal-press"] .hero p { grid-column: 1; color: var(--muted); font-size: 18px; line-height: 1.5; max-width: 34em; }
+html[data-theme="signal-press"] .hero-row { grid-column: 1; align-self: end; }
+html[data-theme="signal-press"] .hero-row .actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+html[data-theme="signal-press"] .hero-drop { padding: 14px 0 4px; border-top: 1px solid var(--line); max-width: none; }
+html[data-theme="signal-press"] .hero-drop .k { color: var(--neon); font: 600 13px/1 var(--font); }
+html[data-theme="signal-press"] .hero-drop .k i { background: var(--neon); box-shadow: none; }
+html[data-theme="signal-press"] .hero-drop .t { font: 500 20px/1.25 var(--display); color: var(--ink); }
+html[data-theme="signal-press"] .hero-drop:hover .t { color: var(--neon); }
+html[data-theme="signal-press"] .hero-drop .s { font: 400 13px/1.2 var(--font); color: var(--faint); }
+html[data-theme="signal-press"] .sp-lead { grid-column: 2; grid-row: 1 / span 4; height: 100%; min-height: 420px; position: relative; display: block; margin: 0; overflow: hidden; border-radius: 4px; background: var(--card-2); align-self: stretch; }
+html[data-theme="signal-press"] .sp-lead img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { html[data-theme="signal-press"] .sp-lead:hover img { transform: scale(1.025); } }
+@media (max-width: 1000px) {
+  html[data-theme="signal-press"] .hero { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme="signal-press"] .sp-lead { grid-column: 1; grid-row: auto; order: -1; aspect-ratio: 16 / 10; height: auto; min-height: 0; }
+  html[data-theme="signal-press"] .hero .badge-dark, html[data-theme="signal-press"] .hero h1, html[data-theme="signal-press"] .hero p, html[data-theme="signal-press"] .hero-row { grid-column: 1; }
+}
+@media (max-width: 760px) {
+  html[data-theme="signal-press"] .hero h1 { font-size: clamp(44px, 13vw, 64px); }
+  html[data-theme="signal-press"] .hero p { font-size: 16px; }
+  html[data-theme="signal-press"] .hero-row .actions { flex-direction: column; align-items: stretch; }
+}
+/* the hero enters once */
+html[data-theme="signal-press"] .hero > * { animation: spIn .7s var(--ease-out) both; }
+html[data-theme="signal-press"] .hero > h1 { animation-delay: .06s; } html[data-theme="signal-press"] .hero > p { animation-delay: .12s; } html[data-theme="signal-press"] .hero > .hero-row { animation-delay: .18s; }
+html[data-theme="signal-press"] .sp-lead { animation: spPhoto .9s var(--ease-out) both; }
+@keyframes spIn { from { opacity: 0; transform: translateY(12px); } }
+@keyframes spPhoto { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
+
+/* photographs in colour, zoom inside their frame */
+html[data-theme="signal-press"] .acard, html[data-theme="signal-press"] .search-result-card, html[data-theme="signal-press"] .related-card, html[data-theme="signal-press"] .affiliate-card { background: var(--bg); border: 0; border-top: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-theme="signal-press"] .acard .art-wrap { border-radius: 4px; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="signal-press"] .acard:hover .art-wrap img.cover, html[data-theme="signal-press"] .acard:hover .art-wrap svg, html[data-theme="signal-press"] .session:hover img { transform: scale(1.03); }
+  html[data-theme="signal-press"] .acard:hover h3, html[data-theme="signal-press"] .acard:hover .title { color: var(--neon); }
+}
+html[data-theme="signal-press"] .grid4 { gap: 36px 28px; }
+
+/* charts and bars: red leads, ink supports */
+html[data-theme="signal-press"] .bars i, html[data-theme="signal-press"] .bars b { box-shadow: none !important; }
+html[data-theme="signal-press"] .c-rank { color: var(--ink); }
+html[data-theme="signal-press"] .chart-row.p1 .c-rank { color: var(--neon); }
+
+/* reader, modals, overlays: paper sheets */
+html[data-theme="signal-press"] .reader-sheet, html[data-theme="signal-press"] .modal-sheet { background: var(--bg); border: 1px solid var(--ink); border-radius: 8px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / .45); }
+html[data-theme="signal-press"] .reader-backdrop { background: rgb(0 0 0 / .55); }
+html[data-theme="signal-press"] .reader-hero h1, html[data-theme="signal-press"] #readerTitle { font: 500 clamp(36px, 4.6vw, 60px)/1.02 var(--display); letter-spacing: -.035em !important; }
+html[data-theme="signal-press"] .prose { color: var(--ug-ink-soft); font-size: 18px; line-height: 1.65; }
+html[data-theme="signal-press"] .prose a { color: var(--neon-hi); }
+html[data-theme="signal-press"] .input { background: var(--bg); border: 1px solid var(--line-2); border-radius: 6px; color: var(--ink); }
+html[data-theme="signal-press"] .input:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+html[data-theme="signal-press"] .input.invalid { border-color: var(--neon); box-shadow: 0 0 0 1px var(--neon); }
+html[data-theme="signal-press"] .form-error { background: rgb(var(--ug-accent-rgb) / .07); color: var(--neon-hi); box-shadow: inset 0 0 0 1px var(--neon); }
+html[data-theme="signal-press"] .nl { background: var(--card); border: 0; border-top: 4px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-theme="signal-press"] .splash { background: var(--bg); color: var(--ink); }
+
+/* motion off when asked */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="signal-press"] .hero > *, html[data-theme="signal-press"] .sp-lead { animation: none; }
+}
+
+/* details that were white-on-dark in the base theme */
+html[data-theme="signal-press"] .reader-bar { background: rgb(255 255 255 / .94); border-bottom-color: var(--line); }
+html[data-theme="signal-press"] .acard .art-wrap::after, html[data-theme="signal-press"] .reader-hero::after { display: none; }
+html[data-theme="signal-press"] .score-badge { background: var(--bg); box-shadow: inset 0 0 0 1px var(--ink); border-radius: 4px; }
+html[data-theme="signal-press"] .score-badge.hot { background: var(--neon); box-shadow: none; }
+html[data-theme="signal-press"] .score-badge b { color: var(--ink); }
+html[data-theme="signal-press"] .score-badge i { color: var(--muted); }
+html[data-theme="signal-press"] .score-badge.hot b, html[data-theme="signal-press"] .score-badge.hot i { color: #fff; }
+html[data-theme="signal-press"] .v-ring b, html[data-theme="signal-press"] .bh-stat b { color: var(--ink); }
+html[data-theme="signal-press"] .verdict { background: var(--card); box-shadow: none; border-left: 4px solid var(--neon); border-radius: 0; }
+html[data-theme="signal-press"] .verdict strong { color: var(--neon); }
+html[data-theme="signal-press"] h1 em { font-style: normal; color: inherit; }
+/* generated cover art and genre colours drop to ink so no neon or violet reaches the paper */
+html[data-theme="signal-press"] svg.art, html[data-theme="signal-press"] .search-result-thumb svg, html[data-theme="signal-press"] #aboutWave, html[data-theme="signal-press"] .acard .art-wrap svg, html[data-theme="signal-press"] .reader-hero svg { filter: grayscale(1) contrast(1.15); }
+html[data-theme="signal-press"] .seg, html[data-theme="signal-press"] .seg-legend i, html[data-theme="signal-press"] .seg-legend span::before { filter: grayscale(1); }
+html[data-theme="signal-press"] .profile-id h1 { font: 500 clamp(30px, 4vw, 48px)/1 var(--display); letter-spacing: -.03em !important; overflow-wrap: anywhere; }
+html[data-theme="signal-press"] .profile-banner { background: var(--card); border-radius: 0; }
+html[data-theme="signal-press"] .profile-banner .big-neon { color: var(--ink); font: 400 clamp(36px, 6vw, 88px)/1 var(--display); letter-spacing: -.04em !important; }
