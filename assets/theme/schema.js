@@ -23,7 +23,8 @@
     "inter-tight":    { stack: '"Inter Tight", "Inter", system-ui, sans-serif', google: "Inter+Tight:wght@500;700;800" },
     "big-shoulders":  { stack: '"Big Shoulders Stencil Display", Impact, sans-serif', google: "Big+Shoulders+Stencil+Display:wght@800" },
     "special-elite":  { stack: '"Special Elite", "Courier New", monospace', google: "Special+Elite" },
-    "rethink-sans":   { stack: '"Rethink Sans", "Helvetica Neue", Arial, sans-serif', google: "Rethink+Sans:wght@400..700" },
+    "anybody":        { stack: '"Anybody", "Arial Narrow", Impact, sans-serif', google: "Anybody:wdth,wght@50..150,100..900" },
+    "schibsted":      { stack: '"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif', google: "Schibsted+Grotesk:wght@400..800" },
     "system":         { stack: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', google: "" },
     "serif":          { stack: 'Georgia, "Times New Roman", serif', google: "" },
     "mono":           { stack: 'ui-monospace, Menlo, Consolas, monospace', google: "" }
@@ -79,14 +80,14 @@
         ink: "#F4F4F4", inkSoft: "#E4E4E4", muted: "#B0B0B0", faint: "#858585", accent: "#F4F4F4", accentHi: "#FFFFFF", accentTint: "#D8D8D8", onAccent: "#080808",
         accent2: "#A8A8A8", accent2Hi: "#C8C8C8", accent2Tint: "#E6E6E6", ok: "#D8D8D8", warn: "#B8B8B8",
         fontDisplay: "bebas-neue", fontBody: "inter", fontMono: "space-mono", radius: 8, scanlines: 0 } },
-    { id: "signal-press", no: "02", name: "Signal Press", status: "ready", css: true, js: true, desc: "Majalah musik cetak: kertas putih, tinta hitam, satu merah sinyal, garis tipis, masthead besar, foto sampul berwarna.",
-      tokens: { void: "#FFFFFF", bg: "#FFFFFF", shell: "#FFFFFF", surface: "#F4F4F2", surface2: "#EBEBE8", surface3: "#E0E0DC", line: "#DADAD6", line2: "#A9A9A4",
-        ink: "#0A0A0A", inkSoft: "#1F1F1F", muted: "#4D4D4D", faint: "#636360", accent: "#D92B21", accentHi: "#B5201A", accentTint: "#D92B21", onAccent: "#FFFFFF",
-        accent2: "#0A0A0A", accent2Hi: "#0A0A0A", accent2Tint: "#0A0A0A", ok: "#17784A", warn: "#A65A00",
-        fontDisplay: "rethink-sans", fontBody: "rethink-sans", fontMono: "rethink-sans", radius: 6, scanlines: 0 } }
+    { id: "valve-room", no: "02", name: "Valve Room", status: "ready", css: true, js: true, desc: "Panggung basement gelap: merah hati, amber lampu ampli, judul yang melebar saat musik diputar, animasi penuh (mati bila pengguna minta gerak dikurangi).",
+      tokens: { void: "#0C0607", bg: "#120A0B", shell: "#0C0607", surface: "#1C1214", surface2: "#251719", surface3: "#2F1E20", line: "#3A2629", line2: "#5A3B3E",
+        ink: "#F6ECE4", inkSoft: "#E9DCD2", muted: "#C9B6AC", faint: "#A89189", accent: "#FF9A3C", accentHi: "#FFB868", accentTint: "#FFD3A0", onAccent: "#1A0B06",
+        accent2: "#F0544A", accent2Hi: "#FF7A6E", accent2Tint: "#FFB3AA", ok: "#FFB868", warn: "#FFC857",
+        fontDisplay: "anybody", fontBody: "schibsted", fontMono: "schibsted", radius: 10, scanlines: 0 } }
   ];
   // Bump when any file in assets/themes/ changes: theme files are requested as ?v=<version>.<ASSET_REV>.
-  var ASSET_REV = "t-sp-01";
+  var ASSET_REV = "t-vr-01";
   var READY = THEMES.filter(function (t) { return t.status === "ready"; }).map(function (t) { return t.id; });
 
   // Monochrome Modular is the only theme and the permanent token baseline.

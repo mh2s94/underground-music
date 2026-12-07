@@ -30,15 +30,15 @@ function selectors(css, id) {
   return bad;
 }
 
-const IDS = ["monochrome-modular", "signal-press"];
-t("catalogue: Monochrome Modular (permanent default) and Signal Press", () => {
+const IDS = ["monochrome-modular", "valve-room"];
+t("catalogue: Monochrome Modular (permanent default) and Valve Room", () => {
   assert.strictEqual(S.DEFAULT_THEME, "monochrome-modular");
   assert.deepStrictEqual(S.THEMES.map((x) => x.id), IDS);
   assert.deepStrictEqual([...S.READY], IDS);
   for (const th of S.THEMES) { assert.strictEqual(th.css, true); assert.strictEqual(th.js, true); }
 });
 t("schema rejects every legacy or unknown theme id and falls back to Monochrome Modular", () => {
-  assert.strictEqual(S.sanitizeConfig({ theme: "signal-press", tokens: {} }).theme, "signal-press");
+  assert.strictEqual(S.sanitizeConfig({ theme: "valve-room", tokens: {} }).theme, "valve-room");
   for (const id of ["neon-bento", "front-page", "the-pit", "setlist", "mosh-grid", "control-room", "main-stage", "xerox-zine", "index", "frequency", "scene-atlas", "unknown"])
     assert.strictEqual(S.sanitizeConfig({ theme: id, tokens: {} }).theme, S.DEFAULT_THEME, id);
   assert.strictEqual(S.sanitizeConfig({ theme: S.DEFAULT_THEME, tokens: {} }).theme, S.DEFAULT_THEME);
@@ -47,14 +47,15 @@ t("database theme allow-list contains only the catalogue's themes", () => {
   const sql = fs.readFileSync(R + "supabase/themes.sql", "utf8");
   assert.match(sql, /select p_id = 'monochrome-modular'/);
   assert.doesNotMatch(sql, /'neon-bento'|'front-page'|'the-pit'|'scene-atlas'/);
-  const sp = fs.readFileSync(R + "supabase/theme-signal-press.sql", "utf8");
-  assert.match(sp, /select p_id in \('monochrome-modular', 'signal-press'\)/);
+  const sp = fs.readFileSync(R + "supabase/theme-valve-room.sql", "utf8");
+  assert.match(sp, /select p_id in \('monochrome-modular', 'valve-room'\)/);
 });
-t("Signal Press keeps text readable: ink on paper and the red accent pass 4.5:1", () => {
-  const sp = S.base("signal-press");
-  assert.ok(S.contrast(sp.ink, sp.bg) >= 7);
-  assert.ok(S.contrast(sp.accent, sp.bg) >= 4.5);
-  assert.ok(S.contrast(sp.faint, sp.surface) >= 4.5);
+t("Valve Room keeps text readable: ink, amber and red on the dark stage pass 4.5:1", () => {
+  const vr = S.base("valve-room");
+  assert.ok(S.contrast(vr.ink, vr.bg) >= 7);
+  for (const k of ["accent", "accent2", "muted"]) assert.ok(S.contrast(vr[k], vr.bg) >= 4.5, k);
+  for (const k of ["faint", "accent2", "muted"]) assert.ok(S.contrast(vr[k], vr.surface3) >= 4.5, k);
+  assert.ok(S.contrast(vr.onAccent, vr.accent) >= 7);
 });
 t("default token baseline is the Monochrome Modular design system", () => {
   assert.strictEqual(S.base(S.DEFAULT_THEME).bg, "#080808");

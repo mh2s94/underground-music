@@ -1,0 +1,230 @@
+/* 02 · Valve Room — the magazine as a basement stage after soundcheck: an oxblood room, light
+   from amp valves (amber) and one red stage lamp, wide-and-narrow Anybody headlines that open up
+   when the page loads and pulse while music plays, Schibsted Grotesk for reading. Motion is the
+   point of this theme: the lights come up on the lead photo, a beam crosses it once, a spotlight
+   drifts, the genre sign runs like an LED board, cards rise into view as you scroll, a light
+   sweeps the top bar when you change page. The reader stays still, and every movement stops
+   for people who ask for reduced motion. Content, data and interactions are the site's own. */
+
+/* tokens: the whole palette lives here so the theme never depends on stored overrides */
+html[data-theme="valve-room"] {
+  --ug-void: #0C0607;      --ug-void-rgb: 12 6 7;
+  --ug-bg: #120A0B;        --ug-bg-rgb: 18 10 11;
+  --ug-shell: #0C0607;
+  --ug-surface: #1C1214;   --ug-surface-rgb: 28 18 20;
+  --ug-surface-2: #251719;
+  --ug-surface-3: #2F1E20;
+  --ug-line: #3A2629;
+  --ug-line-2: #5A3B3E;
+  --ug-ink: #F6ECE4;       --ug-ink-rgb: 246 236 228;
+  --ug-ink-soft: #E9DCD2;
+  --ug-muted: #C9B6AC;
+  --ug-faint: #A89189;
+  --ug-accent: #FF9A3C;    --ug-accent-rgb: 255 154 60;
+  --ug-accent-hi: #FFB868;
+  --ug-accent-tint: #FFD3A0;
+  --ug-on-accent: #1A0B06;
+  --ug-accent-2: #F0544A;  --ug-accent-2-rgb: 240 84 74;
+  --ug-accent-2-hi: #FF7A6E; --ug-accent-2-hi-rgb: 255 122 110;
+  --ug-accent-2-tint: #FFB3AA;
+  --ug-ok: #FFB868;        --ug-ok-rgb: 255 184 104;
+  --ug-warn: #FFC857;      --ug-warn-rgb: 255 200 87;
+  --ug-font-display: "Anybody", "Arial Narrow", Impact, sans-serif;
+  --ug-font-body: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --ug-font-mono: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --ug-radius: 10px;
+  --ug-scanlines: 0;
+  /* the short aliases resolve at :root, so they are set again here */
+  --void: var(--ug-void); --bg: var(--ug-bg); --shell: var(--ug-shell); --card: var(--ug-surface); --card-2: var(--ug-surface-2); --card-3: var(--ug-surface-3);
+  --line: var(--ug-line); --line-2: var(--ug-line-2); --ink: var(--ug-ink); --muted: var(--ug-muted); --faint: var(--ug-faint);
+  --neon: var(--ug-accent); --neon-hi: var(--ug-accent-hi); --neon-soft: rgb(var(--ug-accent-rgb) / .12); --neon-glow: 0 0 22px rgb(var(--ug-accent-rgb) / .45);
+  --uv: var(--ug-accent-2); --uv-hi: var(--ug-accent-2-hi); --uv-soft: rgb(var(--ug-accent-2-rgb) / .12); --uv-glow: 0 0 22px rgb(var(--ug-accent-2-rgb) / .4);
+  --on-neon: var(--ug-on-accent); --ok: var(--ug-ok); --warn: var(--ug-warn);
+  --display: var(--ug-font-display); --font: var(--ug-font-body); --body: var(--ug-font-body); --mono: var(--ug-font-mono);
+  --r-card: var(--ug-radius);
+  --vr-ease: cubic-bezier(.2, .8, .2, 1);
+  --vr-press: cubic-bezier(.3, 1.4, .5, 1);
+  color-scheme: dark;
+}
+
+/* sentence case and plain tracking; the display face sets its own */
+html[data-theme="valve-room"] body * { text-transform: none !important; letter-spacing: 0 !important; }
+html[data-theme="valve-room"] body::after { display: none; }
+html[data-theme="valve-room"] body { background: var(--void); font-family: var(--font); font-size: 16px; }
+html[data-theme="valve-room"] .neon-txt, html[data-theme="valve-room"] .uv-txt { color: inherit; animation: none; text-shadow: none; }
+html[data-theme="valve-room"] h1, html[data-theme="valve-room"] h2, html[data-theme="valve-room"] h3 { font-family: var(--display); font-weight: 700; font-stretch: 100%; }
+html[data-theme="valve-room"] ::selection { background: var(--neon); color: var(--on-neon); }
+html[data-theme="valve-room"] :focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
+html[data-theme="valve-room"] .btn .arr { display: none; }
+
+/* frame: the room is the page, no floating window */
+html[data-theme="valve-room"] .app { inset: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+html[data-theme="valve-room"] .main { background: var(--bg); }
+html[data-theme="valve-room"] .view { padding-top: 18px; }
+
+/* top bar (shell.js): the name set wide, a VU meter and the on-air line that follow the player */
+html[data-theme="valve-room"] .vr-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; padding: 0 clamp(16px, 3vw, 28px); background: rgb(var(--ug-void-rgb) / .9); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-theme="valve-room"] .vr-name { color: var(--ink); text-decoration: none; font: 800 30px/1 var(--display); font-stretch: 140%; letter-spacing: -.01em !important; white-space: nowrap; transition: color .25s; }
+html[data-theme="valve-room"] .vr-name:hover { color: var(--neon-hi); }
+html[data-theme="valve-room"] .vr-air { display: inline-flex; align-items: center; gap: 12px; min-width: 0; color: var(--muted); font: 500 14px/1.2 var(--font); }
+html[data-theme="valve-room"] .vr-air > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+html[data-theme="valve-room"] .vr-meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; flex: none; }
+html[data-theme="valve-room"] .vr-meter i { width: 4px; height: 100%; border-radius: 1px; background: var(--line-2); transform-origin: bottom; transform: scaleY(.22); transition: background .3s; }
+html[data-theme="valve-room"] .vr-top.vr-live .vr-air { color: var(--ink); }
+html[data-theme="valve-room"] .vr-top.vr-live .vr-meter i { background: linear-gradient(0deg, var(--neon) 0 60%, var(--uv) 60%); animation: vrVu .9s ease-in-out infinite alternate; }
+html[data-theme="valve-room"] .vr-top.vr-live .vr-meter i:nth-child(2n) { animation-duration: .62s; animation-delay: -.3s; }
+html[data-theme="valve-room"] .vr-top.vr-live .vr-meter i:nth-child(3n) { animation-duration: .74s; animation-delay: -.5s; }
+html[data-theme="valve-room"] .vr-top.vr-live .vr-meter i:nth-child(5n) { animation-duration: 1.05s; animation-delay: -.1s; }
+@keyframes vrVu { 0% { transform: scaleY(.18); } 35% { transform: scaleY(.9); } 60% { transform: scaleY(.45); } 100% { transform: scaleY(1); } }
+/* a band of light runs along the bar when the page changes */
+html[data-theme="valve-room"] .vr-sweep { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--neon) 40%, var(--neon-hi) 50%, var(--uv) 60%, transparent); opacity: 0; transform: scaleX(0); transform-origin: left; }
+html[data-theme="valve-room"] .vr-sweep.go { animation: vrSweep .9s var(--vr-ease) both; }
+@keyframes vrSweep { 0% { opacity: 1; transform: scaleX(0); } 70% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@media (max-width: 760px) {
+  html[data-theme="valve-room"] .vr-top { min-height: 56px; }
+  html[data-theme="valve-room"] .vr-name { font-size: 22px; font-stretch: 125%; }
+  html[data-theme="valve-room"] .vr-air > span { display: none; }
+}
+
+/* navigation rail: the current page glows like a lit valve */
+html[data-theme="valve-room"] .sidebar { background: var(--void); border-color: var(--line); }
+html[data-theme="valve-room"] .emblem { display: none; }
+html[data-theme="valve-room"] .nav-pill { background: var(--neon); border-radius: 12px; box-shadow: 0 0 24px -4px rgb(var(--ug-accent-rgb) / .7); }
+html[data-theme="valve-room"] .nav-btn { border-radius: 12px; color: var(--faint); transition: color .2s, transform .16s var(--vr-press); }
+html[data-theme="valve-room"] .nav-btn:hover { color: var(--ink); }
+html[data-theme="valve-room"] .nav-btn:active { transform: scale(.92); }
+html[data-theme="valve-room"] .nav-btn[aria-current="page"] { color: var(--on-neon); }
+html[data-theme="valve-room"] .nav-tip { background: var(--card-3); border-color: var(--line-2); color: var(--ink); border-radius: 6px; font: 600 13px/1 var(--font); }
+html[data-theme="valve-room"] .nav-avatar { background: var(--card-3); color: var(--ink); box-shadow: none; }
+html[data-theme="valve-room"] .sidebar-foot a { color: var(--faint); }
+html[data-theme="valve-room"] .sidebar-foot a:hover { color: var(--ink); box-shadow: none; }
+
+/* lead block: genre sign + stage across both columns (moved there by shell.js) */
+html[data-theme="valve-room"] .vr-lead { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+
+/* the genre ticker as an amber LED board: letters pass behind a fixed dot grid */
+html[data-theme="valve-room"] .ticker { position: relative; background: #070304; border: 1px solid var(--line); border-radius: var(--r-card); }
+html[data-theme="valve-room"] .ticker::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, #070304 0 1px, transparent 1px 4px), repeating-linear-gradient(0deg, #070304 0 1px, transparent 1px 4px); opacity: .6; }
+html[data-theme="valve-room"] .ticker-in { gap: 36px; padding: 14px 0; animation-duration: 38s; }
+html[data-theme="valve-room"] .ticker span { gap: 36px; font: 800 30px/1 var(--display); font-stretch: 78%; color: var(--neon-hi); text-shadow: 0 0 6px rgb(var(--ug-accent-rgb) / .9), 0 0 18px rgb(var(--ug-accent-rgb) / .5); }
+html[data-theme="valve-room"] .ticker span::after { width: 6px; height: 6px; background: var(--uv); box-shadow: 0 0 10px var(--uv); }
+
+/* the stage: newest cover lit in valve amber, a drifting spotlight, the headline opening up */
+html[data-theme="valve-room"] .hero { min-height: clamp(440px, 66vh, 700px); justify-content: flex-end; gap: 18px; padding: clamp(24px, 4vw, 48px); background: var(--void); border: 1px solid var(--line); border-radius: 18px; isolation: isolate; }
+html[data-theme="valve-room"] .hero .floor, html[data-theme="valve-room"] .hero .cam, html[data-theme="valve-room"] .hero .rec, html[data-theme="valve-room"] .hero-vid, html[data-theme="valve-room"] .hero .badge-dark { display: none; }
+html[data-theme="valve-room"] .vr-photo { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1) sepia(1) saturate(2.6) hue-rotate(-16deg) brightness(.62) contrast(1.15); }
+html[data-theme="valve-room"] .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(var(--ug-void-rgb) / .92) 0%, rgb(var(--ug-void-rgb) / .62) 48%, rgb(var(--ug-void-rgb) / .1) 100%), linear-gradient(0deg, rgb(var(--ug-void-rgb) / .9), transparent 62%); }
+html[data-theme="valve-room"] .vr-cone { position: absolute; z-index: -2; top: -30%; left: -20%; width: 90%; height: 160%; pointer-events: none; background: radial-gradient(closest-side, rgb(var(--ug-accent-rgb) / .32), rgb(var(--ug-accent-2-rgb) / .1) 55%, transparent); mix-blend-mode: screen; transform-origin: 50% 0; animation: vrDrift 18s ease-in-out infinite alternate; }
+@keyframes vrDrift { 0% { transform: translateX(0) rotate(-8deg); } 50% { transform: translateX(38%) rotate(4deg); } 100% { transform: translateX(70%) rotate(10deg); } }
+html[data-theme="valve-room"] .vr-beam { position: absolute; z-index: -1; inset: -10% auto -10% 0; width: 38%; pointer-events: none; background: linear-gradient(100deg, transparent, rgb(255 211 160 / .28) 50%, transparent 80%); mix-blend-mode: screen; transform: translateX(-120%) skewX(-12deg); opacity: 0; }
+html[data-theme="valve-room"] .hero > *:not(.vr-photo):not(.vr-cone):not(.vr-beam):not(.floor) { position: relative; z-index: 1; }
+html[data-theme="valve-room"] .hero h1 { max-width: 11ch; color: var(--ink); font: 800 clamp(64px, 9.6vw, 164px)/.84 var(--display); font-stretch: 112%; letter-spacing: -.02em !important; text-shadow: 0 0 60px rgb(var(--ug-accent-rgb) / .28); transform-origin: left bottom; }
+html[data-theme="valve-room"] .hero p { max-width: 36em; color: var(--ink-soft); font-size: 18px; line-height: 1.5; text-shadow: 0 1px 14px rgb(var(--ug-void-rgb) / .95); }
+html[data-theme="valve-room"] .hero-row { align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+html[data-theme="valve-room"] .hero-row .actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+html[data-theme="valve-room"] .hero-drop { max-width: 460px; padding: 12px 14px; border-radius: 12px; background: rgb(var(--ug-void-rgb) / .55); border: 1px solid rgb(var(--ug-accent-rgb) / .28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: border-color .25s, transform .25s var(--vr-ease); }
+html[data-theme="valve-room"] .hero-drop:hover { border-color: var(--neon); transform: translateY(-2px); }
+html[data-theme="valve-room"] .hero-drop .k { color: var(--neon); font: 600 13px/1 var(--font); }
+html[data-theme="valve-room"] .hero-drop .k i { background: var(--uv); box-shadow: 0 0 10px var(--uv); }
+html[data-theme="valve-room"] .hero-drop .t { font: 700 21px/1.2 var(--display); font-stretch: 96%; color: var(--ink); }
+html[data-theme="valve-room"] .hero-drop .s { font: 400 13px/1.3 var(--font); color: var(--muted); }
+
+/* the one orchestrated moment: lights come up, a beam crosses, the headline opens from narrow to wide */
+html[data-theme="valve-room"] .view.entered .vr-photo { animation: vrLights 1.8s var(--vr-ease) both; }
+html[data-theme="valve-room"] .view.entered .vr-beam { animation: vrBeam 1.5s var(--vr-ease) .55s both; }
+html[data-theme="valve-room"] .view.entered .hero h1 { animation: vrOpen 1.3s var(--vr-ease) .25s both; }
+html[data-theme="valve-room"] .view.entered .hero p, html[data-theme="valve-room"] .view.entered .hero-row { animation: vrUp .8s var(--vr-ease) both; }
+html[data-theme="valve-room"] .view.entered .hero p { animation-delay: .7s; } html[data-theme="valve-room"] .view.entered .hero-row { animation-delay: .82s; }
+@keyframes vrLights { from { opacity: 0; transform: scale(1.08); } 40% { opacity: .35; } to { opacity: 1; transform: none; } }
+@keyframes vrBeam { 0% { opacity: 0; transform: translateX(-120%) skewX(-12deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(330%) skewX(-12deg); } }
+@keyframes vrOpen { from { opacity: 0; font-stretch: 50%; font-weight: 200; filter: blur(6px); } 35% { opacity: 1; } to { opacity: 1; font-stretch: 112%; font-weight: 800; filter: none; } }
+@keyframes vrOpenS { from { opacity: 0; font-stretch: 50%; font-weight: 200; } to { opacity: 1; font-stretch: 96%; font-weight: 800; } }
+@keyframes vrUp { from { opacity: 0; transform: translateY(14px); } }
+/* while music plays the headline breathes on the beat */
+html[data-theme="valve-room"] .view.entered .hero.vr-live h1 { animation: vrOpen 1.3s var(--vr-ease) .25s both, vrBeat .48s ease-in-out infinite alternate; }
+@keyframes vrBeat { from { transform: scaleX(1); text-shadow: 0 0 40px rgb(var(--ug-accent-rgb) / .2); } to { transform: scaleX(1.025); text-shadow: 0 0 70px rgb(var(--ug-accent-rgb) / .5); } }
+
+@media (max-width: 760px) {
+  html[data-theme="valve-room"] .hero { min-height: 480px; border-radius: 14px; }
+  html[data-theme="valve-room"] .hero h1 { font-size: clamp(54px, 16vw, 84px); font-stretch: 96%; }
+  html[data-theme="valve-room"] .hero p { font-size: 16px; }
+  html[data-theme="valve-room"] .hero-row .actions { flex-direction: column; align-items: stretch; width: 100%; }
+  html[data-theme="valve-room"] .vr-cone { width: 160%; left: -50%; }
+  html[data-theme="valve-room"] .view.entered .hero h1 { animation-name: vrOpenS; }
+  html[data-theme="valve-room"] .view.entered .hero.vr-live h1 { animation-name: vrOpenS, vrBeat; }
+}
+
+/* cards: dark panels with a footlight that follows the pointer */
+html[data-theme="valve-room"] .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+@media (hover: hover) {
+  html[data-theme="valve-room"] .card.lift { background-image: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--ug-accent-rgb) / calc(var(--spot) * .13)), transparent 62%); }
+  html[data-theme="valve-room"] .card.lift:hover { border-color: rgb(var(--ug-accent-rgb) / .45); transform: translateY(-2px); box-shadow: 0 18px 40px -24px rgb(var(--ug-accent-rgb) / .55); }
+}
+html[data-theme="valve-room"] .card-title h2, html[data-theme="valve-room"] .card-title h3, html[data-theme="valve-room"] .card h3 { font: 700 26px/1.05 var(--display); font-stretch: 88%; letter-spacing: -.01em !important; }
+html[data-theme="valve-room"] .hint, html[data-theme="valve-room"] .kpi-sub { font: 400 13.5px/1.35 var(--font); color: var(--faint); }
+html[data-theme="valve-room"] .link { color: var(--neon-hi); font: 600 14px/1 var(--font); text-decoration: underline; text-decoration-color: rgb(var(--ug-accent-rgb) / .4); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+html[data-theme="valve-room"] .link:hover { text-decoration-color: var(--neon); }
+html[data-theme="valve-room"] .kpi { font: 800 60px/1 var(--display); font-stretch: 70%; color: var(--ink); }
+html[data-theme="valve-room"] .stat { background: var(--card-2); border-color: var(--line); }
+html[data-theme="valve-room"] .ring-deco { opacity: .5; }
+html[data-theme="valve-room"] .avatar .ring { background: conic-gradient(var(--neon), var(--uv), var(--neon)); }
+
+/* buttons: amber valve, outlined ghost; they step on hover and press on click */
+html[data-theme="valve-room"] .btn { font: 700 15px/1 var(--font); border-radius: 999px; min-height: 48px; padding: 0 24px; transition: background .2s, color .2s, border-color .2s, box-shadow .3s, transform .16s var(--vr-press); }
+html[data-theme="valve-room"] .btn:active { transform: scale(.96); }
+html[data-theme="valve-room"] .btn-white, html[data-theme="valve-room"] .btn-forest, html[data-theme="valve-room"] .btn-primary { background: var(--neon); color: var(--on-neon); border-color: var(--neon); box-shadow: 0 10px 30px -12px rgb(var(--ug-accent-rgb) / .8); }
+html[data-theme="valve-room"] .btn-white:hover, html[data-theme="valve-room"] .btn-forest:hover, html[data-theme="valve-room"] .btn-primary:hover { background: var(--neon-hi); border-color: var(--neon-hi); color: var(--on-neon); box-shadow: 0 14px 36px -10px rgb(var(--ug-accent-rgb) / .9); }
+html[data-theme="valve-room"] .btn-ghost-dark, html[data-theme="valve-room"] .btn-outline { background: rgb(var(--ug-void-rgb) / .45); color: var(--ink); border-color: var(--line-2); box-shadow: none; }
+html[data-theme="valve-room"] .btn-ghost-dark:hover, html[data-theme="valve-room"] .btn-outline:hover { border-color: var(--neon); color: var(--neon-hi); box-shadow: none; }
+html[data-theme="valve-room"] .icon-btn { border-color: var(--line-2); border-radius: 12px; transition: border-color .2s, transform .16s var(--vr-press); }
+html[data-theme="valve-room"] .icon-btn:hover { border-color: var(--neon); box-shadow: none; }
+html[data-theme="valve-room"] .icon-btn:active { transform: scale(.92); }
+html[data-theme="valve-room"] .pill { font: 600 14px/1 var(--font); border-radius: 999px; border-color: var(--line-2); color: var(--ink); }
+html[data-theme="valve-room"] .pill:hover { border-color: var(--neon); }
+html[data-theme="valve-room"] .pill[aria-pressed="true"], html[data-theme="valve-room"] .genre-picker .pill[aria-pressed="true"] { background: var(--neon); border-color: var(--neon); color: var(--on-neon); box-shadow: 0 0 18px -4px rgb(var(--ug-accent-rgb) / .7); }
+html[data-theme="valve-room"] .tag { font: 600 12px/1 var(--font); border-radius: 999px; background: rgb(var(--ug-accent-rgb) / .14); color: var(--neon-hi); box-shadow: inset 0 0 0 1px rgb(var(--ug-accent-rgb) / .35); }
+html[data-theme="valve-room"] .tag.warm { background: rgb(var(--ug-accent-2-rgb) / .16); color: var(--uv-hi); box-shadow: inset 0 0 0 1px rgb(var(--ug-accent-2-rgb) / .4); }
+
+/* photographs in colour, zooming inside their frame; generated art lit in valve amber */
+html[data-theme="valve-room"] .acard, html[data-theme="valve-room"] .search-result-card, html[data-theme="valve-room"] .related-card, html[data-theme="valve-room"] .affiliate-card { background: var(--card); border-color: var(--line); border-radius: 14px; }
+html[data-theme="valve-room"] .acard .art-wrap::after, html[data-theme="valve-room"] .reader-hero::after { background: linear-gradient(180deg, transparent 50%, rgb(var(--ug-bg-rgb) / .55)); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="valve-room"] .acard:hover { border-color: rgb(var(--ug-accent-rgb) / .45); }
+  html[data-theme="valve-room"] .acard:hover .art-wrap img.cover, html[data-theme="valve-room"] .acard:hover .art-wrap svg, html[data-theme="valve-room"] .session:hover img { transform: scale(1.03); }
+  html[data-theme="valve-room"] .acard:hover h3, html[data-theme="valve-room"] .acard:hover .title { color: var(--neon-hi); }
+}
+html[data-theme="valve-room"] svg.art, html[data-theme="valve-room"] .search-result-thumb svg, html[data-theme="valve-room"] #aboutWave, html[data-theme="valve-room"] .acard .art-wrap svg, html[data-theme="valve-room"] .reader-hero svg, html[data-theme="valve-room"] .seg, html[data-theme="valve-room"] .seg-legend i, html[data-theme="valve-room"] .seg-legend span::before { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-16deg); }
+
+/* charts: amber leads, red supports */
+html[data-theme="valve-room"] .chart-row.p1 .c-rank { color: var(--neon); text-shadow: 0 0 18px rgb(var(--ug-accent-rgb) / .6); }
+html[data-theme="valve-room"] .c-rank { font-family: var(--display); font-stretch: 70%; font-weight: 800; }
+
+/* scroll reveal (shell.js marks cards that enter the screen after the page opened) */
+html[data-theme="valve-room"] .vr-rev { animation: vrRise .8s var(--vr-ease) both !important; animation-delay: var(--vr-d, 0ms) !important; }
+@keyframes vrRise { from { opacity: 0; translate: 0 26px; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: none; } }
+
+/* reader, modals, forms: calm, no ambient motion */
+html[data-theme="valve-room"] .reader-sheet, html[data-theme="valve-room"] .modal-sheet { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 40px 100px -30px rgb(0 0 0 / .8); }
+html[data-theme="valve-room"] .reader-backdrop { background: rgb(var(--ug-void-rgb) / .8); }
+html[data-theme="valve-room"] .reader-bar { background: rgb(var(--ug-bg-rgb) / .94); border-bottom-color: var(--line); }
+html[data-theme="valve-room"] .reader-hero h1, html[data-theme="valve-room"] #readerTitle { font: 800 clamp(36px, 4.6vw, 62px)/1 var(--display); font-stretch: 92%; letter-spacing: -.015em !important; }
+html[data-theme="valve-room"] .prose { color: var(--ug-ink-soft); font-size: 18px; line-height: 1.7; }
+html[data-theme="valve-room"] .prose a { color: var(--neon-hi); }
+html[data-theme="valve-room"] .input { background: var(--void); border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink); }
+html[data-theme="valve-room"] .input:focus { border-color: var(--neon); box-shadow: 0 0 0 3px rgb(var(--ug-accent-rgb) / .2); }
+html[data-theme="valve-room"] .input.invalid { border-color: var(--uv); box-shadow: 0 0 0 3px rgb(var(--ug-accent-2-rgb) / .2); }
+html[data-theme="valve-room"] .nl { background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+html[data-theme="valve-room"] .verdict { border-left: 4px solid var(--neon); }
+html[data-theme="valve-room"] .verdict strong { color: var(--neon); }
+html[data-theme="valve-room"] h1 em { font-style: normal; color: inherit; }
+html[data-theme="valve-room"] .music-hero h1, html[data-theme="valve-room"] .charts-hero h1 { font: 800 clamp(56px, 8.4vw, 128px)/.86 var(--display); font-stretch: 104%; letter-spacing: -.02em !important; }
+html[data-theme="valve-room"] .view.entered .music-hero h1, html[data-theme="valve-room"] .view.entered .charts-hero h1 { animation: vrUp .9s var(--vr-ease) .15s both; }
+html[data-theme="valve-room"] .profile-id h1 { font: 800 clamp(30px, 4vw, 52px)/1 var(--display); font-stretch: 92%; overflow-wrap: anywhere; }
+html[data-theme="valve-room"] .profile-banner .big-neon { font: 800 clamp(36px, 6vw, 92px)/1 var(--display); font-stretch: 120%; color: var(--neon-hi); }
+html[data-theme="valve-room"] .splash { background: var(--void); color: var(--ink); }
+
+/* motion off when asked: every animation above stops, the page reads the same */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="valve-room"] .vr-cone, html[data-theme="valve-room"] .vr-beam, html[data-theme="valve-room"] .vr-photo, html[data-theme="valve-room"] .hero h1, html[data-theme="valve-room"] .hero p, html[data-theme="valve-room"] .hero-row, html[data-theme="valve-room"] .vr-sweep, html[data-theme="valve-room"] .vr-meter i, html[data-theme="valve-room"] .ticker-in, html[data-theme="valve-room"] .vr-rev, html[data-theme="valve-room"] .music-hero h1, html[data-theme="valve-room"] .charts-hero h1 { animation: none !important; }
+  html[data-theme="valve-room"] .vr-beam { display: none; }
+}
