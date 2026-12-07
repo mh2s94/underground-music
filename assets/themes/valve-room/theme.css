@@ -228,3 +228,8 @@ html[data-theme="valve-room"] .splash { background: var(--void); color: var(--in
   html[data-theme="valve-room"] .vr-cone, html[data-theme="valve-room"] .vr-beam, html[data-theme="valve-room"] .vr-photo, html[data-theme="valve-room"] .hero h1, html[data-theme="valve-room"] .hero p, html[data-theme="valve-room"] .hero-row, html[data-theme="valve-room"] .vr-sweep, html[data-theme="valve-room"] .vr-meter i, html[data-theme="valve-room"] .ticker-in, html[data-theme="valve-room"] .vr-rev, html[data-theme="valve-room"] .music-hero h1, html[data-theme="valve-room"] .charts-hero h1 { animation: none !important; }
   html[data-theme="valve-room"] .vr-beam { display: none; }
 }
+
+/* the account amp head's big button: a lit amber key instead of the base theme's pink */
+html[data-theme="valve-room"] #view-account .btn-forest { border: 2px solid #0C0607; border-radius: 10px; background: linear-gradient(180deg, var(--neon-hi), #E0731C); color: var(--on-neon); box-shadow: 0 4px 0 #6A3008, 0 0 22px rgb(var(--ug-accent-rgb) / .45); }
+html[data-theme="valve-room"] #view-account .btn-forest:hover { background: linear-gradient(180deg, #FFC98A, var(--neon)); color: var(--on-neon); }
+html[data-theme="valve-room"] #view-account .btn-forest:active { transform: translateY(3px); box-shadow: 0 1px 0 #6A3008; }
