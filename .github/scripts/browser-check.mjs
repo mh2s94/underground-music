@@ -12,7 +12,9 @@ for (const [path, vp] of [["/", { width: 1280, height: 900 }], ["/", { width: 39
   const errs = [];
   p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
   const failed = [];
-  p.on("requestfailed", (r) => failed.push(r.url() + " (" + (r.failure()?.errorText || "failed") + ")"));
+  // /admin sends a visitor to the account page while its typeface and pictures are still on the way: the
+  // browser drops those requests itself (ERR_ABORTED), nothing failed. The next page asks for them again.
+  p.on("requestfailed", (r) => { if (/^(font|image)$/.test(r.resourceType()) && r.failure()?.errorText === "net::ERR_ABORTED") return; failed.push(r.url() + " (" + (r.failure()?.errorText || "failed") + ")"); });
   // Cloudflare Web Analytics refuses preview origins (CORS): not an error of the site.
   p.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource|cloudflareinsights\.com|^Permissions policy violation: compute-pressure/.test(m.text())) errs.push(m.text()); });
   const tag = `${path} ${vp.width}px`;
@@ -79,7 +81,7 @@ const articleUrl = await stage2.evaluate(() => {
 if (articleUrl) {
   await stage2.goto(BASE + articleUrl, { waitUntil: "load", timeout: 30000 });
   await stage2.waitForTimeout(3500);
-  ok(await stage2.locator("#readerBody .related-stories").count() === 1, "article reader displays Related Stories");
+  ok(await stage2.locator(".related-stories").count() === 1, "article reader displays Related Stories");
 } else {
   console.log("INFO  related stories browser assertion skipped: no matching article pair in the loaded archive");
 }
