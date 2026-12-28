@@ -29,7 +29,7 @@ jobs:
         run: node tests/supabase-js-pin.test.mjs
       - name: Five Floors Down (one theme, five paints, contrast, saved colours, every button is a named key)
         run: node tests/themes.test.mjs
-      - name: Lettering engine (logos stay readable at 0, inside their room, scores keep the full stop)
+      - name: Keys (whatever can be pressed is a key with a name, nothing else looks like one)
         run: |
           for f in assets/lift.js assets/floors.js; do node --check "$f"; done
           node tests/floors.test.mjs
