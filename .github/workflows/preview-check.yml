@@ -27,22 +27,23 @@ jobs:
         run: node tests/theme-edge.test.mjs
       - name: supabase-js pinned version + SRI hash
         run: node tests/supabase-js-pin.test.mjs
-      - name: Theme catalogue and theme files (scoping, tokens, contrast, budget, ASSET_REV)
+      - name: The Bill (one theme, seven palettes, contrast, saved colours, own fonts)
         run: node tests/themes.test.mjs
+      - name: Lettering engine (logos stay readable at 0, inside their room, scores keep the full stop)
+        run: |
+          for f in assets/thorns.js assets/stage.js assets/bill.js; do node --check "$f"; done
+          node tests/thorns.test.mjs
       - name: Basement Radio cuts (trim math, admin saves only trim columns)
         run: node tests/trim.test.mjs
       - name: Bug fixes (unsubscribe, newsletter retry, broken URLs, reader shares, band 404, markdown links)
         run: node tests/bugfixes.test.mjs
       - name: Stage 2 discovery, read-only data access and route safety
         run: |
-          node --check assets/bento.js
           node --check 'functions/band/[slug].js'
           node tests/discovery.test.mjs
       - name: Stage 3 bookmarks and affiliate cards
-        run: |
-          node --check assets/bento.js
-          node tests/bookmarks-affiliate.test.mjs
-      - name: Glitch Wave branding (header, splash, launch, favicon on every page)
+        run: node tests/bookmarks-affiliate.test.mjs
+      - name: Branding (emblem and logo on every page, nothing left of older looks)
         run: node tests/branding.test.mjs
       - name: Content security policy (hashes cover every inline script)
         run: node tests/csp.test.mjs
@@ -81,5 +82,5 @@ jobs:
         run: |
           mkdir -p /tmp/bc && cd /tmp/bc && npm init -y >/dev/null && npm i --silent playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cp "$GITHUB_WORKSPACE/.github/scripts/browser-check.mjs" /tmp/bc/ && node /tmp/bc/browser-check.mjs "${{ steps.cf.outputs.url }}"
-      - name: Every theme in a real browser (switched in the page only, nothing saved)
+      - name: The Bill in a real browser (opening, views, Back, control, saved colours; nothing saved)
         run: cp "$GITHUB_WORKSPACE/.github/scripts/themes-check.mjs" /tmp/bc/ && node /tmp/bc/themes-check.mjs "${{ steps.cf.outputs.url }}"

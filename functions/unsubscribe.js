@@ -6,8 +6,10 @@
 import { applySecurityHeaders } from "./api/theme/edge.js";
 
 const TOKEN_RE = /^[0-9a-f-]{36}$/i;
-const page = (title, text, extra = "") => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} — UNDERGROUND</title><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/bento.css?v=t2"></head>
-<body style="overflow:auto"><main style="max-width:560px;margin:12vh auto;padding:24px;text-align:center"><h1 style="font:400 64px/.9 var(--display);margin:0 0 16px"><span class="neon-txt">${title}</span></h1><p style="color:var(--muted);font-size:17px;line-height:1.6">${text}</p>${extra}<p style="margin-top:28px"><a class="btn btn-forest" href="/">Back to UNDERGROUND</a></p></main></body></html>`,
+const page = (title, text, extra = "") => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#CDBD45"><title>${title} | UNDERGROUND</title><link rel="icon" href="/assets/favicon.svg?v=bill-1"><link rel="stylesheet" href="/assets/bill.css?v=b1"></head>
+<body class="leaf"><header class="top"><a class="home" href="/" aria-label="UNDERGROUND, today's bill"><span class="logo" data-logo="Underground" data-kind="black" data-lines="UNDERGROUND" data-level="4" data-reach=".2"><span class="name">Underground</span></span></a></header>
+<main class="page-h axis"><h1 class="big">${title}</h1><p class="lead">${text}</p>${extra}<p class="pair"><a class="barb" href="/">See today's bill</a></p></main>
+<script src="/assets/thorns.js?v=b1"></script><script src="/assets/stage.js?v=b1"></script></body></html>`,
   { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 const INVALID = () => page("Link not valid", "This unsubscribe link is broken or incomplete. Email hello@mikasa.me and we will remove you by hand.");
 
@@ -25,7 +27,7 @@ export async function onRequestGet({ request }) {
   const token = new URL(request.url).searchParams.get("t") || "";
   if (!TOKEN_RE.test(token)) return INVALID();
   return page("Unsubscribe?", "Press the button to stop receiving the UNDERGROUND newsletter.",
-    `<form method="post" action="/unsubscribe?t=${encodeURIComponent(token)}" style="margin-top:24px"><button class="btn btn-white" type="submit">Unsubscribe</button></form>`);
+    `<form method="post" action="/unsubscribe?t=${encodeURIComponent(token)}" class="pair"><button class="blade" type="submit">Unsubscribe</button></form>`);
 }
 export async function onRequestPost({ request, env }) {
   const token = new URL(request.url).searchParams.get("t");

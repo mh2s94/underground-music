@@ -1,6 +1,6 @@
 # Architecture and data flow
 
-Audited against the code on `main` on 2026-11-17. Status labels are defined in [PROJECT-STATUS.md](PROJECT-STATUS.md#status-labels).
+Audited against the code on `main` on 2026-11-17; the frontend part was rewritten on 2026-12-28 for The Bill. Status labels are defined in [PROJECT-STATUS.md](PROJECT-STATUS.md#status-labels).
 
 ## 1. The big picture
 
@@ -17,7 +17,7 @@ UNDERGROUND is a **static site with serverless functions**:
 ```mermaid
 flowchart LR
   subgraph Browser
-    SITE["index.html + assets/bento.js<br/>public site (SPA)"]
+    SITE["index.html + assets/bill.js<br/>public site (SPA)"]
     ADMIN["admin.html<br/>admin panel (inline script)"]
   end
   subgraph Cloudflare["Cloudflare Pages: music.mikasa.me"]
@@ -54,32 +54,31 @@ flowchart LR
 
 ## 2. Frontend
 
-### Public site: `index.html` + `assets/bento.js`
-`bento.js` is one IIFE (about 1,700 lines) that runs the whole site as a single-page app.
+### Public site: `index.html` + `assets/bill.js`
+`bill.js` is one IIFE (about 1,700 lines) that runs the whole site as a single-page app. It draws nothing itself: logos, photos and motion are in `assets/stage.js`, the lettering engine in `assets/thorns.js`. The design is described in [DESIGN.md](DESIGN.md).
 
 | Area | How it works |
 | --- | --- |
-| Config | Top of `bento.js`: `SUPABASE_URL`, the **publishable** key (safe to be public; RLS protects data), `SUBMIT_EMAIL`, `TURNSTILE_SITE_KEY` (empty = captcha off). |
-| Views | `home`, `articles`, `music`, `charts`, `about`, `account`, `band` (`<section id="view-…">` in `index.html`). |
+| Config | Top of `bill.js`: `SUPABASE_URL` and the **publishable** key (safe to be public; RLS protects data). `TURNSTILE_SITE_KEY` (empty = captcha off) stands with the account forms. |
+| Views | `home`, `search`, `bands`, `band`, `article`, `music`, `charts`, `about`, `account`, `lost` (`<section id="view-…">` in `index.html`). Old addresses such as `/#/articles` open the matching new page. |
 | Routing | Views live in the hash (`/#/music`). Articles have real paths `/a/<slug>`, band pages `/band/<slug>`. `go()` uses `history.pushState`; `route()` handles back/forward. Old `/#/a/<slug>` links are rewritten to `/a/<slug>`. |
 | Articles | Fetched from `articles` where `status = 'published'`, columns in `ACOLS`. Markdown is rendered by the small built-in `md()` after HTML escaping (no external Markdown library). A line that is only a YouTube URL becomes a `youtube-nocookie` embed. |
-| Dashboard numbers | Counts, weekly bars, genre coverage, featured bands are computed in the browser from the published articles. |
-| Scene radar ("Underground wire") | Reads `GET /api/news`. |
-| Music | `tracks` (published) + a persistent mini player ("Floating Island" design) + full-screen Now Playing card. |
+| Daily bills | Stories are grouped by the visitor's local date (`billsHtml`). Newest 60 first, "Older bills" loads more; the archive reads every published story in steps of 1,000 without the full text. |
+| Scene radar ("Elsewhere") | Reads `GET /api/news`; shown on the front page between two bills. |
+| Music | `tracks` (published) + the song in the bottom strip, whose rope is the seek bar + the full-screen page of the song. |
 | Charts | Community charts via RPC `ug_chart_tracks` / `ug_chart_bands`; global charts via `GET /api/charts`; previews via `/api/preview`. |
 | Accounts | Sign in, sign up, reset, profile, saved articles, comments, demos, rating, account deletion. |
-| Search | `/` or Ctrl+K: articles (server `ilike` query), tracks and genres. `?q=` in the URL opens search. |
+| Search | `/` or Ctrl+K opens `/search`: stories (server `ilike` query and the loaded index), bands, tracks, genres, videos. `?q=` fills the field. |
 | Newsletter | Footer and article forms call RPC `ug_subscribe`. |
-| Motion | `assets/launch.js` + `launch.css`: launch motion "09 Mosh Pit" on first open (short version on view changes). Off with `prefers-reduced-motion`. |
-| Motion polish (2026-11-17, PR #42) | Entrance animations (`rise`, Mosh Pit `lm09l/r`) animate the separate `translate`/`rotate` properties, so `.card.lift:hover { transform }` works. Hover effects live under `@media (hover: hover)` (no stuck hover on phones). Hero title entrance `titleIn`. Mouse-following neon spotlight on `.card.lift` (background layer driven by `--mx/--my/--spot`, hover devices only; listener in `bento.js`). Equalizers animate `scaleY`. `--spring` easing for small controls. **Rule: never animate `transform` in entrance keyframes on cards again.** |
-| Theme contract | `window.UG` (frozen read-only copies of articles, tracks, user name, player state, plus actions `go`, `openArticle`, `playTrack`, `togglePlay`, `next`, `prev`, `openSearch`, `closeSearch`) and events `ug:data`, `ug:view`, `ug:user`, `ug:player`, `ug:ready`. See [THEMES.md](THEMES.md#4-theme-contract-windowug-assetsbentojs). |
+| Motion | `assets/stage.js`; the opening is a Theatre.js sequence (`assets/vendor/theatre-core.js`, loaded late, optional). Times and rules: [DESIGN.md](DESIGN.md#motion). Off with `prefers-reduced-motion`. |
+| Theme contract | `window.UG` (frozen read-only copies of articles, tracks, user name, player state, plus actions `go`, `openArticle`, `playTrack`, `togglePlay`, `next`, `prev`, `openSearch`, `closeSearch`) and events `ug:data`, `ug:view`, `ug:user`, `ug:player`, `ug:ready`, `ug:theme`. See [THEMES.md](THEMES.md#theme-contract-windowug). |
 | Shared UI | `assets/ui.js` exposes `window.UI` (`esc`, `toast`). `assets/genres.js` exposes `window.UG_GENRES`. |
 
-Theme engine (Tahap 1, 2026-11-18): design tokens `--ug-*` at the top of `assets/bento.css`, theme schema and sanitizer in `assets/theme/schema.js`, browser runtime `window.UGTheme` in `assets/theme/runtime.js`, the theme contract `window.UG` + `ug:*` events in `bento.js`, and `data-ug-region` markers in `index.html`. Full description: [THEMES.md](THEMES.md).
+Theme engine: schema and sanitizer in `assets/theme/schema.js`, browser runtime `window.UGTheme` in `assets/theme/runtime.js`, colours as `--ug-bg`, `--ug-ink`, `--ug-accent`, `data-ug-region` markers in `index.html`. Full description: [THEMES.md](THEMES.md).
 
-CSS: `assets/bento.css` (main layout and default theme "Monochrome Modular", colours from the tokens), `assets/account.css` (Amp Head account page, rack-slide auth form), `assets/launch.css`, `assets/ui.css` (toasts etc.).
+CSS: `assets/bill.css` (the whole public site, `privacy.html`, `terms.html` and the unsubscribe page), `assets/admin.css` (the panel, on top of `bill.css`). Fonts: `assets/fonts/`, served from the site; nothing is loaded from Google Fonts any more.
 
-Cache busting: asset links carry `?v=` (for example `bento.js?v=ac1`). **Bump the `?v=` value in `index.html` whenever you change a CSS or JS file**, or phones keep the old file.
+Cache busting: asset links carry `?v=` (for example `bill.js?v=b1`). **Raise the `?v=` value in every page that loads a CSS or JS file whenever you change it**, or phones keep the old file.
 
 ### Admin panel: `admin.html`
 One HTML file with an inline `<script>` (about 1,600 lines). Tabs: **Articles** (AI generator, article form, Scene radar with batch drafts, article list, draft banner with Publish all, Demo inbox), **Music** (upload with auto-fill, track list, Find missing covers), **Settings** (Security check, Clean up data, newsletter subscribers and sender). See [SECURITY.md](SECURITY.md#admin-panel-protection) for how the page is protected.
@@ -133,7 +132,7 @@ The database layer is the one that matters. The other two give good error messag
 | --- | --- | --- | --- | --- |
 | `/a/<slug>` (`functions/a/[slug].js`) | GET | public | Serves `index.html` with the article's title, description, image, NewsArticle (+ Review) JSON-LD injected with HTMLRewriter | IMPLEMENTED, NOT VERIFIED (Google indexing still pending) |
 | `/band/<slug>` (`functions/band/[slug].js`) | GET | public | Same for band pages | IMPLEMENTED, NOT VERIFIED |
-| every page (`functions/_middleware.js`) | GET | public | Reads the active theme (`ug_active_theme`, 30 s edge cache, 2 s timeout, last valid theme on failure), writes `data-theme`, token CSS and fonts into the HTML, sets security headers. Any failure → Monochrome Modular (the only theme). Skips `/assets/*` (`_routes.json`), `/api/*`, `admin.html` (headers only). Turns the SPA fallback for an unknown path (status 200 + `index.html`) into a real **404**, still themed | VERIFIED (PR #49, #50) |
+| every page (`functions/_middleware.js`) | GET | public | Reads the active theme (`ug_active_theme`, 30 s edge cache, 2 s timeout, last valid theme on failure), writes `data-theme`, token CSS and fonts into the HTML, sets security headers. Any failure → The Bill in the colours of the day. Skips `/assets/*` (`_routes.json`), `/api/*`, `admin.html` (headers only). Turns the SPA fallback for an unknown path (status 200 + `index.html`) into a real **404**, still themed | VERIFIED (PR #49, #50) |
 | `/api/theme/refresh` | POST | admin + aal2 | Clears the cached active theme after Apply / Restore / Reset | VERIFIED (PR #49, #50) |
 | `/sitemap.xml` | GET | public | Home, legal pages, published articles, band pages | IMPLEMENTED, NOT VERIFIED |
 | `/unsubscribe?t=` | GET, POST | public | Calls `ug_unsubscribe(token)`; POST supports one-click unsubscribe | IMPLEMENTED, NOT VERIFIED |

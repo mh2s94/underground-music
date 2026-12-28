@@ -23,13 +23,13 @@ Last audit: **2026-11-19**, against `main` @ `82afca0` (Final Audit). Update thi
 | VPS AI auto-publisher (`POST /api/ai-publish`, `ai_ingestion`, tests/docs) | VERIFIED live 2026-11-26 | publishes to the site and Facebook with no human review; every story must first pass a machine gate (`guard.py`) on the VPS. Cron `15 */3 * * *` runs `worker.py 1`. See the 2026-11-26 entry |
 | RSS news publisher | LIVE (running on schedule since 2026-11-2x) | short English RSS briefs, no AI, max 3/run and 10/day; SQL and secrets are in place. It had been drafting nothing — its summary/age gates were relaxed on 2026-11-25 (see the entry at the end of this file); the first qualifying run is still to be observed |
 | Visitor accounts (sign up, sign in, reset) | IMPLEMENTED, NOT VERIFIED in this audit | Supabase dashboard settings not visible from repo |
-| Account page design (Amp Head, rack slide) | IMPLEMENTED | mock-tested at 412 px and 1280 px |
+| New look "The Bill" for the site, legal pages, unsubscribe page and admin panel | IMPLEMENTED on branch `redesign/the-bill`, NOT VERIFIED on production | see the 2026-12-28 entry and [DESIGN.md](DESIGN.md) |
 | Comments, saved articles, demos (+ rate limits) | IMPLEMENTED, NOT VERIFIED | |
 | Account self-deletion | IMPLEMENTED, NOT VERIFIED | |
 | Music upload ≤ 25 MB (Supabase Storage) | IMPLEMENTED, NOT VERIFIED in this audit | |
 | Music upload ≤ 100 MB (R2, chunked) | IMPLEMENTED, NOT VERIFIED (upload) | `MUSIC` binding to bucket `underground-music` VERIFIED in the Cloudflare dashboard (owner screenshot 2026-11-17) |
 | Music auto-fill (tags + `/api/track-info`) | IMPLEMENTED, NOT VERIFIED since 2FA | |
-| Player, Now Playing ("Floating Island") | IMPLEMENTED | design chosen by owner |
+| Player, Now Playing | IMPLEMENTED | behaviour as before; look replaced 2026-12-28 |
 | Global charts (Deezer) + playable previews | VERIFIED | owner confirmed |
 | Community ratings and charts | IMPLEMENTED, NOT VERIFIED | |
 | Genre taxonomy (30 groups, ~415 genres) | IMPLEMENTED | two copies must stay identical |
@@ -39,8 +39,7 @@ Last audit: **2026-11-19**, against `main` @ `82afca0` (Final Audit). Update thi
 | Newsletter sending (Resend) | VERIFIED | test email received (before 2FA was added to the route) |
 | Unsubscribe links | IMPLEMENTED, NOT VERIFIED | |
 | Gigs / calendar | REMOVED from site | table `gigs` remains unused |
-| Motion polish A–G (hover lift fix, mobile hover, hero entrance, spotlight, avatar dot, equalizers, spring) | VERIFIED on preview by owner; deployed 2026-11-17 (PR #42) | live check on music.mikasa.me pending |
-| Launch motion "09 Mosh Pit" | IMPLEMENTED | chosen by owner on a live preview |
+| Motion polish A–G, launch motion "09 Mosh Pit", account page "Amp Head" | REPLACED 2026-12-28 | by the motion described in [DESIGN.md](DESIGN.md#motion) |
 | Privacy, Terms pages | IMPLEMENTED | |
 | Cloudflare Web Analytics | VERIFIED | enabled by owner |
 | Theme engine Tahap 1 (tokens, schema/sanitizer, `UGTheme` runtime with fallback, `window.UG` contract, regions) | IMPLEMENTED, merged (PR #48) | no visual change |
@@ -51,7 +50,7 @@ Last audit: **2026-11-19**, against `main` @ `82afca0` (Final Audit). Update thi
 | Phone: genre filters on Articles and Music as one sideways-scrolling row (all themes, incl. the default) | IMPLEMENTED | owner request 2026-11-19 (30+ genre buttons filled the screen); 26 genres → one 46 px row, no page overflow |
 | supabase-js pinned to 2.119.0 with SRI (`index.html`, `admin.html`) | IMPLEMENTED (this PR) | same file that `@2` served on 2026-11-19; hash checked in CI (`tests/supabase-js-pin.test.mjs`) and in a browser on the preview |
 | Production smoke test every 6 h (`smoke-production.yml`, read-only) | IMPLEMENTED (this PR) | first scheduled run after merge |
-| Hero drummer video (C · beside buttons, neon tint, full 5 s loop; `assets/media/hero-drummer.mp4` 294 KB, Kling AI clip supplied by owner, watermark kept) | IMPLEMENTED | owner ACC 2026-11-18; loads only on screen, never for reduced motion / Save-Data |
+| Hero drummer video (Kling AI clip supplied by the owner) | REMOVED from the site 2026-12-28 | The Bill has no hero; the file stays in the git history |
 | Telegram bot: information-only radar digest 3x a day | VERIFIED live 2026-11-18 (owner screenshot); draft/publish buttons removed in PR #58 | SQL, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` set by owner |
 | Footer "Where our readers are" (style B strip, `/api/readers`) | VERIFIED | live on music.mikasa.me (owner screenshot 2026-11-17) |
 | Google Search Console | VERIFIED (ownership) / PENDING (indexing) | |
@@ -334,3 +333,25 @@ skipped instead of published.
   machine-written rows; the public anon key can read published rows only (a write attempt returns `Content-Range: */0`).
 - Not automated: the ~50 legacy Facebook posts are still on the page (their links now 404); they must be removed by
   hand in the page's Activity Log.
+
+## 2026-12-28 · New look: The Bill
+The owner asked for a final redesign built from nothing, against the look of modern websites, with nothing of the old
+look left. The idea and the rules are in [DESIGN.md](DESIGN.md). Everything below is **IMPLEMENTED, NOT VERIFIED on
+production**; it waits for the owner's ACC.
+
+- **Replaced:** `bento.*`, `launch.*`, `account.css`, `ui.css`, `readers.js`, `themes/monochrome-modular/`,
+  `theme/manager.css`, the hero video. **New:** `bill.css`, `bill.js`, `thorns.js`, `stage.js`, `admin.css`, fonts and
+  Theatre.js core served from the site, icons and share picture from `ops/brand/`.
+- **Kept:** every feature and every request to Supabase and to `/api/*`, all addresses, the inline scripts byte for
+  byte (so the CSP hashes), `_headers`, `window.UG`. The admin panel's script is untouched; only markup and looks changed.
+- **No SQL.** The theme id in the database stays `monochrome-modular`; saved tokens other than `bg`, `ink`, `accent`
+  are ignored.
+- **Fixed on the way:** with the database down the visitor waited 15 s for a word, now 5 s and a button at 7 s; the
+  archive reads more than 1,000 stories; keyboard focus could hide behind the bottom strip; layout shift is 0.
+- **Privacy text** updated: fonts come from the site itself, Google Fonts is no longer contacted, and the list of what
+  is stored in the browser names saved stories and preferences.
+- **Tested against a stand-in server** (no production data was read or written by the tests): 104 checks of the public
+  site, 52 of the admin panel at phone and desktop size, 96 of the design (`themes-check.mjs`), all unit tests except
+  the SRI download, which needs the network and runs in CI.
+- **Not yet proven:** real covers and photos in the engraving, speed on a real phone, the panel with the production
+  database.

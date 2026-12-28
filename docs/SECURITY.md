@@ -14,7 +14,7 @@ Audited 2026-11-17. Labels: **VERIFIED** (checked live, by the owner or by CI), 
 | "Admins can read all articles" select policy | Supabase dashboard only | VERIFIED live, **PENDING** in repo |
 | `admin.html` hidden from non-admins | `admin.html` | IMPLEMENTED, NOT VERIFIED (mock-tested: guest, member, admin) |
 | Security headers incl. CSP + HSTS | `_headers` (static) + `functions/api/theme/edge.js` (HTML pages) | VERIFIED live 2026-11-23 on production (headless Chromium: no CSP violation on `/`, `/admin`, `/search`, a band page and an article). `script-src` no longer uses `'unsafe-inline'` — it is hash-based and guarded by `tests/csp.test.mjs` |
-| Cloudflare Turnstile captcha | `assets/bento.js` + Supabase | PENDING (site key empty, so it is off) |
+| Cloudflare Turnstile captcha | `assets/bill.js` + Supabase | PENDING (site key empty, so it is off) |
 | Rate limiting at Cloudflare | Cloudflare dashboard | IMPLEMENTED (owner-configured; expression, exclusions and how to verify are in the Rate limiting section) |
 | Rotate `AUTODRAFT_TOKEN` (old value appeared in a chat) | Cloudflare + GitHub | PENDING (owner action) |
 | Comment and demo rate limits | DB triggers | IMPLEMENTED, NOT VERIFIED |
@@ -111,9 +111,9 @@ the edge tests compare them.
 Responses produced by functions (`/a/<slug>`, `/band/<slug>`, `/api/*`) may not carry these headers. **Verified in a real browser 2026-11-23** (headless Chromium against the `fix/theme-font-parity` preview): the CSP header is present on `/`, `/admin`, `/search`, a band page and an article, `supabase-js` loads, the pages render, and no CSP violation is logged.
 
 ## Turnstile captcha (PENDING)
-The code is ready in `assets/bento.js`: `TURNSTILE_SITE_KEY`, `mountCaptcha()`, and `captchaToken` passed to sign-in, sign-up and reset. Turn it on **in this order**:
+The code is ready in `assets/bill.js`: `TURNSTILE_SITE_KEY`, `mountCaptcha()`, and `captchaToken` passed to sign-in, sign-up and reset. Turn it on **in this order**:
 1. Cloudflare → Turnstile → Add widget (hostname `music.mikasa.me`, Managed).
-2. Put the **site key** (public) in `TURNSTILE_SITE_KEY`, bump the `bento.js?v=` value in `index.html`, deploy.
+2. Put the **site key** (public) in `TURNSTILE_SITE_KEY`, raise the `bill.js?v=` value in `index.html`, deploy.
 3. Supabase → Authentication → Attack Protection → enable Captcha → provider Turnstile → paste the **secret key** (never in the repo).
 
 If you do step 3 before step 2, every sign-in fails.
@@ -149,7 +149,7 @@ Purge Cache) to apply it to the files already stored.
 
 ## Secrets management
 - Secrets live only in **Cloudflare Pages → Settings → Variables and Secrets** (type *Secret*) and **GitHub → Settings → Secrets → Actions**. Full list: [DEPLOYMENT.md](DEPLOYMENT.md#environment-variables).
-- The Supabase **publishable** key and project URL in `bento.js` and `admin.html` are public by design.
+- The Supabase **publishable** key and project URL in `bill.js` and `admin.html` are public by design.
 - The Supabase **secret/service key** must never be in the repo or the browser. With new `sb_secret_…` keys, `draft-lib.js` sends it only in the `apikey` header.
 - Never paste secret values into chats, issues, commits or screenshots. If one leaks, rotate it at the provider, then update Cloudflare and GitHub, then redeploy.
 
@@ -177,12 +177,11 @@ Purge Cache) to apply it to the files already stored.
 - Admin-supplied design tokens are never written into pages as typed: `assets/theme/schema.js` keeps
   only known keys, re-emits colours from parsed `#RRGGBB` numbers, accepts fonts only from an
   allow-list and clamps numbers. Tested against CSS/script injection and prototype-pollution input.
-- Theme shells (`assets/themes/<id>/shell.js`) are checked by `tests/themes.test.mjs`: no network, storage,
-  Supabase, `eval` or dynamic import; everything they add is marked and removed on theme change. Theme CSS is
-  scoped to its own `html[data-theme]` and may not load external resources.
-- Theme layouts get data only through `window.UG`: frozen copies without emails or user ids, and a
+- The one theme, The Bill, has no files of its own (`css: false, js: false` in the catalogue), so the edge injects
+  colours only, never a script. `resolve()` keeps `bg`, `ink` and `accent` and drops every other stored token.
+- Other scripts get data only through `window.UG`: frozen copies without emails or user ids, and a
   fixed list of navigation/player actions. No Supabase client, session or admin function is exposed.
-- Unknown, not-ready or failing themes fall back to `neon-bento`; the default CSS is always loaded.
+- Unknown, not-ready or failing themes fall back to `monochrome-modular`, shown as The Bill; its CSS is always loaded.
 - Owner decision (2026-11-18): theme preview opens in a new tab; `X-Frame-Options: DENY` and the CSP
   stay unchanged.
 

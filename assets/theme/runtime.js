@@ -14,6 +14,9 @@
   "use strict";
   var S = window.UGThemeSchema;
   var root = document.documentElement;
+  // The paper of the day: every weekday has its own colours (assets/bill.css). Set before the first
+  // paint; assets/bill.js changes it when a story from another day is opened.
+  root.setAttribute("data-day", String(new Date().getDay()));
   if (!S) return; // schema missing: the default CSS still renders the site
 
   var LOAD_TIMEOUT_MS = 5000;
@@ -80,7 +83,6 @@
     clearTheme();
     state.theme = S.DEFAULT_THEME;
     state.fallback = String(reason || "error").slice(0, 40);
-    setTokens(S.DEFAULTS);
     root.setAttribute("data-theme-fallback", state.fallback);
     emit("theme-fallback", { reason: state.fallback });
   }
@@ -129,7 +131,7 @@
     clearTheme();
     root.removeAttribute("data-theme-fallback");
     state.fallback = "";
-    if (opts.tokens || (m.tokens && Object.keys(m.tokens).length)) setTokens(Object.assign({}, m.tokens, opts.tokens));
+    setTokens(S.resolve(m.id, opts.tokens));
     if (!m.css && !m.js) {           // the default theme needs no files
       root.setAttribute("data-theme", m.id);
       state.theme = m.id; state.version = version;
@@ -188,7 +190,7 @@
     } catch (e) { id = null; }
     if (!id || !UUID.test(id)) return;
     var s = document.createElement("script");
-    s.src = "/assets/theme/preview.js?v=t3";
+    s.src = "/assets/theme/preview.js?v=b1";
     s.defer = true;
     s.setAttribute("data-ug-preview", id);
     document.head.appendChild(s);

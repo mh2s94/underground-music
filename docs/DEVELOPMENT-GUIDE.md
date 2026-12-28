@@ -54,13 +54,14 @@ These rules are permanent. They apply to every AI assistant and developer who wo
 
 | Change | Files |
 | --- | --- |
-| Public UI or behaviour | `assets/bento.js`, `assets/bento.css` (+ `account.css`, `launch.css`), `index.html` |
-| Colours, fonts, radius | design tokens at the top of `assets/bento.css` (never hard-code them in component CSS) |
+| Public UI or behaviour | `assets/bill.js`, `assets/bill.css`, `index.html` ([DESIGN.md](DESIGN.md) first) |
+| Logos, photos, motion | `assets/thorns.js` (lettering), `assets/stage.js` (drawing and moving) |
+| Colours, fonts | the seven papers and the two typefaces at the top of `assets/bill.css` (never hard-code them in a rule) |
 | Theme catalogue, token rules | `assets/theme/schema.js` (shared by browser and edge) |
 | Active theme at the edge, security headers on HTML | `functions/_middleware.js` + `functions/api/theme/edge.js` (headers must match `_headers`) |
-| Theme Manager (admin) | `assets/theme/manager.js`, `manager.css`, section `#themeManager` in `admin.html` |
-| A theme (layout + its tokens) | `assets/themes/<id>/theme.css` + `shell.js` (scoped to `html[data-theme="<id>"]`, data only through `window.UG`), tokens in the catalogue entry in `assets/theme/schema.js` (see THEMES.md §6) |
-| Admin UI | `admin.html` (inline script) |
+| Theme Manager (admin) | `assets/theme/manager.js`, styles in `assets/admin.css`, section `#themeManager` in `admin.html` |
+| Colours the admin may set | `uses` in the catalogue entry in `assets/theme/schema.js` + `--ug-…` in `assets/bill.css` (see [THEMES.md](THEMES.md)) |
+| Admin UI | `admin.html` (inline script), looks in `assets/admin.css` |
 | Server logic, secrets, external APIs | `functions/api/*.js` |
 | SEO HTML for a path | `functions/<path>/[param].js` with HTMLRewriter over `env.ASSETS` |
 | Database | new or updated `supabase/*.sql` + DATABASE.md |
@@ -77,7 +78,8 @@ These rules are permanent. They apply to every AI assistant and developer who wo
 - **Scene Radar** must keep using only headlines, summaries of at most 45 words, and links (copyright).
 - **Visitors never see `admin.html`.** Keep the `html.gate` pattern and the redirects.
 - **Repo root is public:** every file in the repo is downloadable from the site. Never commit anything private.
-- **Themes:** the default theme `neon-bento` must keep working with no theme files (it is the permanent fallback). A theme may move or restyle `data-ug-region` areas but never remove one, and reads data only through `window.UG`. Never loosen `X-Frame-Options`, CSP, RLS or MFA for a theme feature.
+- **Theme:** the site must keep working without any saved colours (the paper of the day is the permanent fallback). Scripts outside `bill.js` read data only through `window.UG`. Never loosen `X-Frame-Options`, CSP, RLS or MFA for a theme feature.
+- **Design:** no boxes, shadows, gradients, radius or third colour; the rules are in [DESIGN.md](DESIGN.md#rules). The band logos are ours, grown from letters: never copy a band's real logo.
 - **Visual regression:** for changes that should not change the look, compare screenshots of every view (desktop 1280 px, phone 390 px) before and after, with animations off and a fixed clock.
 
 ## Testing checklist for releases
@@ -86,8 +88,8 @@ These rules are permanent. They apply to every AI assistant and developer who wo
 - Browser console: no errors, no CSP violations.
 - Theme edge tests: `node tests/theme-edge.test.mjs` (no packages; also runs on every PR in "Preview check").
 - supabase-js pin: `node tests/supabase-js-pin.test.mjs` (needs network; also in CI).
-- Themes: `node tests/themes.test.mjs` (no packages; tells you the new `ASSET_REV` after a theme file change) and
-  `node .github/scripts/themes-check.mjs <url>` (Playwright; every theme × desktop/phone × every view; also in CI).
+- Themes: `node tests/themes.test.mjs` (no packages) and `node tests/thorns.test.mjs` (lettering), and
+  `node .github/scripts/themes-check.mjs <url>` (Playwright; the design on desktop, phone and phone with less motion; also in CI).
 - Production smoke test: `bash .github/scripts/smoke-production.sh https://music.mikasa.me` (read-only).
-- Theme middleware: every HTML response has `x-ug-theme` and the CSP/HSTS/X-Frame-Options headers (`curl -s -D - -o /dev/null https://<preview>/ | grep -i "x-ug-theme\|x-frame"`). Without the SQL it says `neon-bento@0;fallback`.
-- Theme engine: `UGTheme.current()` is `neon-bento`; `UGTheme.load("does-not-exist")` falls back without breaking the page; `window.UG.articles.length` matches the articles shown.
+- Theme middleware: every HTML response has `x-ug-theme` and the CSP/HSTS/X-Frame-Options headers (`curl -s -D - -o /dev/null https://<preview>/ | grep -i "x-ug-theme\|x-frame"`). Without the SQL it says `monochrome-modular@0;fallback`.
+- Theme engine: `UGTheme.current()` is `monochrome-modular`; `UGTheme.load("does-not-exist")` falls back without breaking the page; `window.UG.articles.length` matches the articles shown.

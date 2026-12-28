@@ -63,7 +63,7 @@ Set in Cloudflare → Workers & Pages → underground-music → **Settings → V
 
 **Front-end constants (in code, public by design):**
 
-- `SUPABASE_URL`, the Supabase **publishable** key, `SUBMIT_EMAIL` and `TURNSTILE_SITE_KEY` in `assets/bento.js`
+- `SUPABASE_URL`, the Supabase **publishable** key, `CONTACT` and `TURNSTILE_SITE_KEY` in `assets/bill.js`
 - the URL and publishable key in `admin.html`
 
 **GitHub Actions secrets:** `AUTODRAFT_TOKEN`, with the same value as in Cloudflare. The RSS publisher additionally needs `NEWS_PUBLISH_TOKEN` in both GitHub Actions and Cloudflare Pages Production. Optional: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (same values as in Cloudflare) so the production smoke test can also report failures to Telegram.

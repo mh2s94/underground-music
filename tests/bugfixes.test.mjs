@@ -112,9 +112,10 @@ await ok("3 /band/abc% answers instead of throwing", async () => {
   assert.equal(res.status, 200);
 });
 await ok("3 the browser router uses a safe decode", () => {
-  const src = readFileSync(new URL("../assets/bento.js", import.meta.url), "utf8");
-  const route = src.slice(src.indexOf("function route()"), src.indexOf("window.addEventListener(\"hashchange\", route)"));
-  assert.ok(!route.includes("decodeURIComponent("), "route() must not call decodeURIComponent directly");
+  const src = readFileSync(new URL("../assets/bill.js", import.meta.url), "utf8");
+  const start = src.indexOf("function whereTo()"), end = src.indexOf("// ---- Page contract", start);
+  assert.ok(start > 0 && end > start, "the router exists");
+  assert.ok(!src.slice(start, end).includes("decodeURIComponent("), "the router must not call decodeURIComponent directly");
   assert.match(src, /const safeDecode = \(s\) => \{ try \{ return decodeURIComponent\(s\); \} catch \{ return s; \} \};/);
 });
 
@@ -156,7 +157,7 @@ await ok("5 an empty band slug answers 404", async () => {
 
 // ---- 6 markdown links ------------------------------------------------------
 await ok("6 '*' inside a link address stays in the href", () => {
-  const src = readFileSync(new URL("../assets/bento.js", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../assets/bill.js", import.meta.url), "utf8");
   const start = src.indexOf("  const inline = (s) => {");
   const end = src.indexOf("\n  };", start) + 5;
   const inline = new Function(src.slice(start, end) + "\nreturn inline;")();
@@ -165,6 +166,11 @@ await ok("6 '*' inside a link address stays in the href", () => {
   assert.match(out, /<em>list<\/em>/);
   assert.match(out, /<em>this<\/em>/);
   assert.equal(inline("**bold** [x](https://a.test/p)"), '<strong>bold</strong> <a href="https://a.test/p" target="_blank" rel="noopener noreferrer nofollow">x</a>');
+  // A bare address becomes one link, also in brackets and at the end of a sentence, and never a second link inside a markdown link.
+  const bare = inline("Tickets (https://a.test/t) or https://www.b.test/x_y?z=1&amp;q=2. [https://c.test/1](https://c.test/1)");
+  assert.equal((bare.match(/<a /g) || []).length, 3);
+  assert.match(bare, /\(<a href="https:\/\/a\.test\/t"[^>]*>a\.test\/t<\/a>\) or <a href="https:\/\/www\.b\.test\/x_y\?z=1&amp;q=2"[^>]*>b\.test\/x_y\?z=1&amp;q=2<\/a>\. /);
+  assert.ok(!/href="[^"]*[<\u0000]/.test(bare));
 });
 
 globalThis.fetch = realFetch;

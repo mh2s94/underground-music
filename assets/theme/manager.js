@@ -12,10 +12,8 @@
   var sb = A.sb, toast = A.toast, esc = A.esc;
   var $ = function (id) { return document.getElementById(id); };
 
-  // Tokens the editor offers (the rest of a configuration is kept as loaded).
-  var COLOURS = [["accent", "Warna utama"], ["accent2", "Warna aksen"], ["bg", "Background"], ["surface", "Permukaan kartu"], ["ink", "Teks utama"], ["muted", "Teks sekunder"]];
-  var FONT_KEYS = [["fontDisplay", "Font judul"], ["fontBody", "Font isi"]];
-  var FONT_LABEL = { "bebas-neue": "Bebas Neue", "inter": "Inter", "space-mono": "Space Mono", "fraunces": "Fraunces (serif)", "archivo-black": "Archivo Black", "inter-tight": "Inter Tight", "big-shoulders": "Big Shoulders Stencil", "special-elite": "Special Elite (mesin ketik)", "system": "System UI", "serif": "Serif sistem", "mono": "Mono sistem" };
+  // Tokens the editor offers: the three The Bill uses. Typography and shapes are part of the design.
+  var COLOURS = [["bg", "Kertas"], ["ink", "Tinta utama"], ["accent", "Tinta kedua"]];
   // Theme selection is intentionally fixed to the sole supported theme.
   var st = { loaded: false, busy: false, missing: false, active: null, activeRow: null, configs: [], history: [], themeId: S.DEFAULT_THEME, values: {}, extra: {}, configId: null, name: "", note: "" };
 
@@ -28,7 +26,7 @@
     if (err.code === "42501" || /not allowed/i.test(err.message || "")) return "Butuh admin dengan verifikasi dua langkah. Muat ulang panel dan masukkan kode 6 digit.";
     return err.message || String(err);
   }
-  function themeName() { return "Monochrome Modular"; }
+  function themeName() { return "The Bill"; }
   function fmt(ts) { try { return new Date(ts).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return ts || ""; } }
   // Every theme has its own token set (S.base: defaults + the theme's tokens); edits are made on top
   // of it and only what differs from it is stored.
@@ -88,7 +86,7 @@
     var f = full(tokens, st.themeId);
     st.values = {}; st.extra = {};
     Object.keys(f).forEach(function (k) {
-      if (COLOURS.some(function (c) { return c[0] === k; }) || FONT_KEYS.some(function (c) { return c[0] === k; }) || k === "radius" || k === "scanlines") st.values[k] = f[k];
+      if (COLOURS.some(function (c) { return c[0] === k; })) st.values[k] = f[k];
       else st.extra[k] = f[k];
     });
     st.configId = configId; st.name = name || ""; st.note = note || "";
@@ -104,10 +102,10 @@
     var a = st.active || { theme: S.DEFAULT_THEME, tokens: {}, version: 0 };
     var f = full(a.tokens, a.theme);
     $("tmStatus").innerHTML =
-      '<span class="sw" aria-hidden="true"><i style="background:' + f.accent + '"></i><i style="background:' + f.accent2 + '"></i><i style="background:' + f.bg + '"></i><i style="background:' + f.surface + '"></i></span>' +
+      '<span class="sw" aria-hidden="true"><i style="background:' + f.bg + '"></i><i style="background:' + f.ink + '"></i><i style="background:' + f.accent + '"></i></span>' +
       "<div><span class=\"tm-live\">Aktif untuk semua pengunjung</span><b>" + esc(themeName(a.theme)) + "</b><small>" +
-      (st.missing ? "Belum ada tabel tema: Monochrome Modular digunakan sebagai bawaan permanen." :
-        "Versi " + esc(a.version) + (st.activeRow ? " · diterapkan " + esc(fmt(st.activeRow.applied_at)) : "") + " · " + Object.keys(a.tokens || {}).length + " pengaturan berbeda dari bawaan") +
+      (st.missing ? "Belum ada tabel tema: warna mengikuti hari." :
+        "Versi " + esc(a.version) + (st.activeRow ? " · diterapkan " + esc(fmt(st.activeRow.applied_at)) : "") + " · " + (Object.keys(S.resolve(a.theme, a.tokens)).length ? "warna diatur sendiri" : "warna mengikuti hari")) +
       "</small></div>" +
       '<button class="btn btn-sm btn-ghost" type="button" id="tmReload">Muat ulang</button>';
     $("tmReload").onclick = function () { load(); };
@@ -115,7 +113,7 @@
 
   function renderGrid() {
     var el = $("tmGrid");
-    if (el) el.innerHTML = '<div class="tm-card" aria-current="true"><span class="nm">Monochrome Modular</span><span class="ds">Tema default permanen · satu-satunya tema yang tersedia</span><span class="tm-badges"><span class="tm-badge active">Aktif</span></span></div>';
+    if (el) el.innerHTML = '<div class="tm-card" aria-current="true"><span class="nm">The Bill</span><span class="ds">Poster konser harian. Tanpa pengaturan, setiap hari punya kertas dan tinta sendiri. Kalau warna di bawah diubah dan diterapkan, warna itu dipakai untuk halaman depan, radio, tangga lagu dan halaman lain; poster tiap tanggal tetap berwarna sesuai harinya.</span><span class="tm-badges"><span class="tm-badge active">Aktif</span></span></div>';
   }
 
   function renderEditor() {
@@ -123,15 +121,12 @@
     $("tmName").value = st.name;
     $("tmNote").value = st.note;
     COLOURS.forEach(function (c) { $("tmc-" + c[0]).value = st.values[c[0]].toLowerCase(); $("tmt-" + c[0]).value = st.values[c[0]]; });
-    FONT_KEYS.forEach(function (f) { $("tmf-" + f[0]).value = st.values[f[0]]; });
-    $("tmRadius").value = st.values.radius; $("tmRadiusOut").value = st.values.radius + " px";
-    $("tmScan").value = st.values.scanlines; $("tmScanOut").value = Math.round(st.values.scanlines * 100) + "%";
     $("tmEditing").textContent = st.configId ? "Mengedit draf tersimpan" : "Draf baru (belum disimpan)";
     contrast();
   }
 
   function contrast() {
-    var rows = [["Teks utama / background", "ink", "bg", 7], ["Teks sekunder / background", "muted", "bg", 4.5], ["Teks utama / kartu", "ink", "surface", 7]];
+    var rows = [["Tinta utama di atas kertas", "ink", "bg", 7], ["Tinta kedua di atas kertas", "accent", "bg", 4.5]];
     $("tmContrast").innerHTML = rows.map(function (r) {
       var c = S.contrast(st.values[r[1]], st.values[r[2]]) || 0;
       var good = c >= r[3];
@@ -139,16 +134,16 @@
     }).join("");
   }
 
+  // The sample is a small poster drawn by the site's own engine, so it shows what visitors will get.
   function renderSample() {
     var v = st.values, s = $("tmSample");
-    var font = function (k) { return (S.FONTS[v[k]] || S.FONTS[S.base(st.themeId)[k]]).stack; };
-    s.style.background = v.bg; s.style.color = v.ink; s.style.borderRadius = v.radius + "px";
-    s.innerHTML = '<span class="k" style="color:' + v.accent + '">● Latest drop</span>' +
-      '<span class="t" style="font-family:' + esc(font("fontDisplay")) + ";color:" + v.ink + '">BENEATH THE <span style="color:' + v.accent2 + '">NOISE.</span></span>' +
-      '<span style="font-family:' + esc(font("fontBody")) + ";color:" + v.muted + ';font-size:13.5px">Reviews, features and new releases from the heavier corners of the scene.</span>' +
-      '<span class="row"><span class="pill" style="background:' + v.accent + ";color:" + (v.onAccent || S.DEFAULTS.onAccent) + ";border-radius:" + Math.min(v.radius, 14) + 'px">Read latest →</span>' +
-      '<span class="pill" style="border:1.5px solid ' + v.accent2 + ";color:" + v.ink + ";border-radius:" + Math.min(v.radius, 14) + 'px">Explore genres</span></span>' +
-      '<span class="card" style="background:' + v.surface + ";border-radius:" + v.radius + "px;color:" + v.ink + ";font-family:" + esc(font("fontBody")) + '">Kartu artikel · <span style="color:' + v.muted + '">2 jam lalu</span></span>';
+    if (!s.firstChild) s.innerHTML = '<p class="mid" data-t="Friday">Friday</p>' +
+      '<span class="logo" data-logo="Underground" data-kind="black" data-lines="UNDER|GROUND" data-seed="2" data-level="6" data-reach=".3"><span class="name">Underground</span></span>' +
+      '<p class="tm-line">Judul cerita memakai tinta utama di atas kertas</p>' +
+      '<p class="act-m">Keterangan dan akar logo memakai tinta kedua</p>' +
+      '<p><span class="blade">Tombol</span></p>';
+    s.style.setProperty("--paper", v.bg); s.style.setProperty("--ink", v.ink); s.style.setProperty("--ink2", v.accent);
+    if (window.Stage) { window.Stage.mount(s); window.Stage.redraw(s); }
   }
 
   function renderConfigs() {
@@ -232,7 +227,7 @@
   }
 
   async function reset() {
-    var ok = await ask("Kembalikan pengaturan Monochrome Modular ke nilai bawaan?", "Semua pengunjung akan melihat tampilan bawaan tanpa pengaturan tambahan. Versi saat ini tetap ada di Riwayat dan bisa di-Restore.", "Reset ke bawaan", true);
+    var ok = await ask("Kembalikan warna ke warna harian?", "Semua pengunjung akan melihat kertas dan tinta sesuai hari, tanpa pengaturan tambahan. Versi saat ini tetap ada di Riwayat dan bisa di-Restore.", "Reset ke bawaan", true);
     if (!ok) return;
     await run("Reset gagal", async function () {
       var r = await sb.rpc("ug_reset_theme", { p_note: "Reset dari Theme Manager" });
@@ -258,12 +253,9 @@
       $("tmt-" + c[0]).addEventListener("change", function (e) {
         var v = String(e.target.value).trim().toUpperCase(); if (v && v[0] !== "#") v = "#" + v;
         if (/^#[0-9A-F]{6}$/.test(v)) { st.values[c[0]] = v; $("tmc-" + c[0]).value = v.toLowerCase(); contrast(); renderSample(); }
-        else { e.target.value = st.values[c[0]]; toast("warning", "Format warna", "Gunakan format #RRGGBB, misalnya #FF2E63."); }
+        else { e.target.value = st.values[c[0]]; toast("warning", "Format warna", "Gunakan format #RRGGBB, misalnya #CDBD45."); }
       });
     });
-    FONT_KEYS.forEach(function (f) { $("tmf-" + f[0]).addEventListener("change", function (e) { st.values[f[0]] = e.target.value; renderSample(); }); });
-    $("tmRadius").addEventListener("input", function (e) { st.values.radius = Number(e.target.value); $("tmRadiusOut").value = e.target.value + " px"; renderSample(); });
-    $("tmScan").addEventListener("input", function (e) { st.values.scanlines = Number(e.target.value); $("tmScanOut").value = Math.round(e.target.value * 100) + "%"; });
     $("tmName").addEventListener("input", function (e) { st.name = e.target.value; });
     $("tmNote").addEventListener("input", function (e) { st.note = e.target.value; });
     $("tmSave").onclick = function () { saveDraft(false); };
@@ -290,9 +282,6 @@
   function buildForm() {
     $("tmColours").innerHTML = COLOURS.map(function (c) {
       return '<label class="field"><span>' + esc(c[1]) + '</span><span class="tm-color"><input type="color" id="tmc-' + c[0] + '" aria-label="' + esc(c[1]) + '"><input class="input" id="tmt-' + c[0] + '" maxlength="7" spellcheck="false" aria-label="' + esc(c[1]) + ' (hex)"></span></label>';
-    }).join("");
-    $("tmFonts").innerHTML = FONT_KEYS.map(function (f) {
-      return '<label class="field"><span>' + esc(f[1]) + '</span><select class="input" id="tmf-' + f[0] + '">' + Object.keys(S.FONTS).map(function (k) { return '<option value="' + esc(k) + '">' + esc(FONT_LABEL[k] || k) + "</option>"; }).join("") + "</select></label>";
     }).join("");
   }
 

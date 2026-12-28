@@ -5,7 +5,7 @@
 import { serviceRest } from "../api/draft-lib.js";
 
 const SITE = "https://music.mikasa.me";
-const DEFAULT_IMAGE = SITE + "/assets/og.png";
+const DEFAULT_IMAGE = SITE + "/assets/og.png?v=bill-1";
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const plain = (md) => String(md || "").replace(/^https?:\/\/\S+$/gm, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
   .replace(/[#>*_`~]+/g, "").replace(/\s+/g, " ").trim();

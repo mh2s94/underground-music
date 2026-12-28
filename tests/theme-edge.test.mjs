@@ -53,10 +53,16 @@ await t("tokens injected as validated CSS before </head>", async () => {
   reset(); rpc = { status: 200, body: { theme: "monochrome-modular", tokens: { accent: "#00ff88", radius: 8, fontDisplay: "fraunces" }, version: 9 }, calls: 0 };
   const { body } = await mw("/");
   const st = body.match(/<style id="ug-theme-tokens">([^<]*)<\/style>/)[1];
-  for (const part of ["--ug-accent:#00FF88", "--ug-accent-rgb:0 255 136", '--ug-font-display:"Fraunces", Georgia, serif', "--ug-radius:8px"]) assert.ok(st.includes(part), part + " in " + st);
-  assert.ok(st.startsWith(":root:root:root{") && st.endsWith("}"), "overrides outrank html[data-theme] rules");
-  assert.ok(body.includes('id="ug-theme-fonts"') && body.includes("fonts.googleapis.com/css2?family=Fraunces"));
-  assert.ok(body.indexOf("ug-theme-tokens") < body.indexOf("</head>") && body.indexOf("ug-theme-tokens") > body.indexOf("bento.css"));
+  for (const part of ["--ug-accent:#00FF88", "--ug-accent-rgb:0 255 136", "--ug-bg:#CDBD45", "--ug-ink:#1A1206"]) assert.ok(st.includes(part), part + " in " + st);
+  assert.doesNotMatch(st, /radius|font|surface/, "tokens The Bill does not use stay out of the page");
+  assert.ok(st.startsWith(":root:root:root{") && st.endsWith("}"), "overrides outrank the stylesheet");
+  assert.ok(!body.includes("ug-theme-fonts") && !body.includes("fonts.googleapis.com"), "no font is loaded from elsewhere");
+  assert.ok(body.indexOf("ug-theme-tokens") < body.indexOf("</head>") && body.indexOf("ug-theme-tokens") > body.indexOf("bill.css"));
+});
+await t("tokens saved for the old look change nothing: no style block, the weekday decides", async () => {
+  reset(); rpc = { status: 200, body: { theme: "monochrome-modular", tokens: { radius: 7, surface: "#101010", fontDisplay: "fraunces" }, version: 10 }, calls: 0 };
+  const { body, res } = await mw("/");
+  assert.ok(!body.includes("ug-theme-tokens")); assert.strictEqual(res.headers.get("x-ug-theme"), "monochrome-modular@10;rpc");
 });
 await t("malicious RPC data is neutralised", async () => {
   reset(); rpc = { status: 200, body: { theme: 'monochrome-modular"><script>alert(1)</script>', tokens: { accent: "red;}</style><script>x()</script>", "--ug-accent": "#000000", bg: "#000000\"/>" }, version: "1; drop" }, calls: 0 };
@@ -66,9 +72,9 @@ await t("malicious RPC data is neutralised", async () => {
   assert.ok(!body.includes("ug-theme-tokens"));
   assert.strictEqual(res.headers.get("x-ug-theme"), "monochrome-modular@0;fallback");
 });
-await t("legacy theme id falls back to the sole supported theme and its assets", async () => {
+await t("legacy theme id falls back to the sole supported theme", async () => {
   reset(); rpc = { status: 200, body: { theme: "zz-theme", tokens: {}, version: 3 }, calls: 0 };
-  const { body } = await mw("/"); assert.match(body, /data-theme="monochrome-modular"/); assert.ok(body.includes("/assets/themes/monochrome-modular/theme.css"));
+  const { body } = await mw("/"); assert.match(body, /data-theme="monochrome-modular"/); assert.ok(!body.includes("/assets/themes/"));
 });
 for (const [name, setup] of [["RPC 404 (migration not applied)", () => ({ status: 404, body: { code: "PGRST202" } })], ["RPC 500", () => ({ status: 500, body: "x" })],
   ["network error", () => ({ status: 200, throw: true })], ["non-JSON body", () => ({ status: 200, body: "<html>oops" })], ["JSON array", () => ({ status: 200, body: [1, 2] })],
@@ -111,7 +117,7 @@ await t("admin.html: security headers, no theme", async () => {
 });
 await t("non-HTML and API responses untouched", async () => {
   reset(); rpc.calls = 0;
-  for (const p of ["/api/news", "/sitemap.xml", "/assets/bento.css", "/docs/THEMES.md"]) { const { res, body } = await mw(p, { html: "{}", type: "application/json" }); assert.strictEqual(body, "{}"); assert.strictEqual(res.headers.get("etag"), '"abc"'); }
+  for (const p of ["/api/news", "/sitemap.xml", "/assets/bill.css", "/docs/THEMES.md"]) { const { res, body } = await mw(p, { html: "{}", type: "application/json" }); assert.strictEqual(body, "{}"); assert.strictEqual(res.headers.get("etag"), '"abc"'); }
   const j = await mw("/a/x", { html: '{"a":1}', type: "application/json" }); assert.strictEqual(j.body, '{"a":1}');
   assert.strictEqual(rpc.calls, 0);
 });
@@ -157,7 +163,7 @@ await t("RPC called with publishable key in apikey only (no Bearer for sb_ keys)
 await t("isPageRequest / isThemedPath", () => {
   const u = (p) => new URL("https://x" + p);
   for (const p of ["/", "/privacy.html", "/terms", "/a/slug", "/band/x", "/unsubscribe", "/admin.html"]) assert.ok(E.isPageRequest(u(p), "GET"), p);
-  for (const p of ["/api/news", "/assets/bento.js", "/sitemap.xml", "/robots.txt", "/README.md", "/__ug/theme-active"]) assert.ok(!E.isPageRequest(u(p), "GET"), p);
+  for (const p of ["/api/news", "/assets/bill.js", "/sitemap.xml", "/robots.txt", "/README.md", "/__ug/theme-active"]) assert.ok(!E.isPageRequest(u(p), "GET"), p);
   assert.ok(!E.isThemedPath(u("/admin.html"))); assert.ok(!E.isThemedPath(u("/admin"))); assert.ok(E.isThemedPath(u("/administrator-news")));
 });
 
@@ -253,16 +259,13 @@ await t("Apply/Restore/Reset flow: refresh replaces last good; purge keeps it fo
   await E.purgeActiveTheme("https://music.mikasa.me/"); rpc = { status: 500, body: "x", calls: 0 };
   const { body, res } = await mw("/"); assert.strictEqual(res.headers.get("x-ug-theme"), "monochrome-modular@8;stale"); assert.ok(!body.includes("ug-theme-tokens"));
 });
-await t("only Monochrome Modular is injected with its CSS and shell", async () => {
+await t("The Bill needs no files of its own: nothing but the version is added to the page", async () => {
   reset(); rpc = { status: 200, body: { theme: "monochrome-modular", tokens: {}, version: 12 }, calls: 0 };
   const { body, res } = await mw("/");
-  const q = "?v=12." + globalThis.UGThemeSchema.ASSET_REV;
   assert.match(body, /data-theme="monochrome-modular" data-theme-version="12"/);
-  assert.ok(body.includes('/assets/themes/monochrome-modular/theme.css' + q));
-  assert.ok(body.includes('/assets/themes/monochrome-modular/shell.js' + q));
-  assert.strictEqual(globalThis.UGThemeSchema.DEFAULTS.bg, "#080808");
-  assert.strictEqual(globalThis.UGThemeSchema.DEFAULTS.accent, "#F4F4F4");
+  assert.ok(!body.includes("/assets/themes/"));
   assert.ok(!body.includes("ug-theme-tokens"), "empty saved overrides must not create an inline token block");
+  assert.strictEqual(body.replace(/ data-theme="[^"]*" data-theme-version="[^"]*"/, ""), INDEX, "apart from the two attributes the page is untouched");
   assert.strictEqual(res.headers.get("x-ug-theme"), "monochrome-modular@12;rpc");
 });
 await t("legacy theme ids are rejected and use the permanent default", async () => {
