@@ -12,7 +12,9 @@ for (const [path, vp] of [["/", { width: 1280, height: 900 }], ["/", { width: 39
   const errs = [];
   p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
   const failed = [];
-  p.on("requestfailed", (r) => failed.push(r.url() + " (" + (r.failure()?.errorText || "failed") + ")"));
+  // /admin sends a visitor to the account page while its typeface is still on the way: the browser drops
+  // that request itself (ERR_ABORTED), nothing failed. The font is asked for again by the next page.
+  p.on("requestfailed", (r) => { if (r.resourceType() === "font" && r.failure()?.errorText === "net::ERR_ABORTED") return; failed.push(r.url() + " (" + (r.failure()?.errorText || "failed") + ")"); });
   // Cloudflare Web Analytics refuses preview origins (CORS): not an error of the site.
   p.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource|cloudflareinsights\.com|^Permissions policy violation: compute-pressure/.test(m.text())) errs.push(m.text()); });
   const tag = `${path} ${vp.width}px`;
