@@ -26,7 +26,7 @@
     if (old) old.remove();
     var bar = document.createElement("div");
     bar.id = "ugPreviewBar";
-    bar.className = "preview-bar"; // assets/bill.css
+    bar.className = "preview-bar"; // assets/floors.css
     bar.setAttribute("role", "status");
     var span = document.createElement("span");
     span.textContent = text;

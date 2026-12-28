@@ -66,31 +66,32 @@
     scanlines:   { type: "num", css: "--ug-scanlines", min: 0, max: 1, label: "Scanline (0 = mati)" }
   };
 
-  // Theme catalogue. There is one theme, "The Bill" (docs/DESIGN.md). Its id is a database key, not a
+  // Theme catalogue. There is one theme, "Five Floors Down" (docs/DESIGN.md). Its id is a database key, not a
   // description of the look: supabase/themes.sql accepts only this id, so it stays the same when the
   // design changes and no SQL has to be run.
   // status "ready" = it may be applied. css/js: whether the theme has files of its own in
   // assets/themes/<id>/ (theme.css scoped to html[data-theme="<id>"], shell.js registered through
-  // UGTheme.registerShell); The Bill needs none, its look is assets/bill.css.
+  // UGTheme.registerShell); this one needs none, its look is assets/floors.css.
   // "uses": the tokens this theme reads. Every other token is still valid in the database but is
   // dropped by resolve(), so an old configuration can never disturb the look.
-  // Without saved tokens each weekday has its own paper and inks; saved tokens replace them.
+  // Without saved tokens the stylesheet has its own colours; saved tokens replace the enamel of the signs,
+  // the words on them and the paint of the news floor.
   var THEMES = [
-    { id: "monochrome-modular", no: "12", name: "The Bill", status: "ready", css: false, js: false, uses: ["bg", "ink", "accent"], tokens: {},
-      desc: "Poster konser harian: kertas berwarna, dua tinta, satu sumbu, logo berduri." }
+    { id: "monochrome-modular", no: "12", name: "Five Floors Down", status: "ready", css: false, js: false, uses: ["bg", "ink", "accent"], tokens: {},
+      desc: "Gedung bawah tanah lima lantai: panel lift, papan enamel, tombol yang menonjol dan bernama." }
   ];
   // Bump when any file in assets/themes/ changes: theme files are requested as ?v=<version>.<ASSET_REV>.
-  var ASSET_REV = "t-bill-1";
+  var ASSET_REV = "t-floors-1";
   var READY = THEMES.filter(function (t) { return t.status === "ready"; }).map(function (t) { return t.id; });
 
-  // Where the Theme Manager starts: Friday's poster. bg = paper, ink = first ink, accent = second ink.
-  // The other keys exist because the database knows them; The Bill does not use them.
+  // Where the Theme Manager starts: the colours of assets/floors.css. bg = enamel, ink = the words on it,
+  // accent = the paint of the news floor. The other keys exist because the database knows them.
   var DEFAULTS = {
-    void: "#1A1206", bg: "#CDBD45", shell: "#CDBD45", surface: "#CDBD45", surface2: "#CDBD45", surface3: "#CDBD45",
-    line: "#1A1206", line2: "#1A1206", ink: "#1A1206", inkSoft: "#1A1206", muted: "#1A1206", faint: "#1A1206",
-    accent: "#7A2B12", accentHi: "#7A2B12", accentTint: "#7A2B12", onAccent: "#CDBD45",
-    accent2: "#7A2B12", accent2Hi: "#7A2B12", accent2Tint: "#7A2B12", ok: "#1A1206", warn: "#7A2B12",
-    fontDisplay: "serif", fontBody: "serif", fontMono: "serif", radius: 0, scanlines: 0
+    void: "#171614", bg: "#F1EFE7", shell: "#8D8A82", surface: "#F1EFE7", surface2: "#F1EFE7", surface3: "#F1EFE7",
+    line: "#6A655A", line2: "#171614", ink: "#171614", inkSoft: "#36332D", muted: "#4D4A42", faint: "#5A554B",
+    accent: "#C8371A", accentHi: "#D45A42", accentTint: "#C8371A", onAccent: "#FFFFFF",
+    accent2: "#C8371A", accent2Hi: "#D45A42", accent2Tint: "#C8371A", ok: "#0D6E49", warn: "#F0B213",
+    fontDisplay: "system", fontBody: "system", fontMono: "mono", radius: 12, scanlines: 0
   };
 
   var HEX = /^#([0-9a-fA-F]{6})$/;
@@ -200,8 +201,8 @@
   }
 
   // The tokens a theme really applies: the ones it uses, and all of them as soon as one is set, so a
-  // changed paper never meets an ink it was not chosen with. No saved token = no token at all, and the
-  // weekday decides.
+  // changed sign never meets words it was not chosen with. No saved token = no token at all, and the
+  // stylesheet decides.
   function resolve(id, tokens) {
     var clean = sanitizeTokens(tokens).tokens, t = null, out = {}, i, any = false;
     for (i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) t = THEMES[i];

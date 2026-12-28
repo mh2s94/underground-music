@@ -1,7 +1,7 @@
 import { serviceRest } from "./api/draft-lib.js";
 
 const SITE = "https://music.mikasa.me";
-const DEFAULT_IMAGE = SITE + "/assets/og.png?v=bill-1";
+const DEFAULT_IMAGE = SITE + "/assets/og.png?v=floors-1";
 const xml = (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const plain = (value) => String(value ?? "").replace(/^https?:\/\/\S+$/gm, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[#>*_`~]+/g, "").replace(/\s+/g, " ").trim();
 const validHttpUrl = (value) => {

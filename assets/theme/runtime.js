@@ -14,9 +14,6 @@
   "use strict";
   var S = window.UGThemeSchema;
   var root = document.documentElement;
-  // The paper of the day: every weekday has its own colours (assets/bill.css). Set before the first
-  // paint; assets/bill.js changes it when a story from another day is opened.
-  root.setAttribute("data-day", String(new Date().getDay()));
   if (!S) return; // schema missing: the default CSS still renders the site
 
   var LOAD_TIMEOUT_MS = 5000;

@@ -201,7 +201,7 @@ export function injectTheme(html, cfg) {
   const q = `?v=${version}.${S.ASSET_REV}`;
   if (meta && meta.css) parts.push(`<link rel="stylesheet" href="/assets/themes/${theme}/theme.css${q}" data-ug-theme-asset>`);
   // Only the tokens this theme uses, complete (schema: resolve), validated again here. Nothing saved
-  // means no block at all: assets/bill.css then uses the paper and inks of the weekday.
+  // means no block at all: assets/floors.css then uses its own colours.
   const all = S.sanitizeTokens(S.resolve(theme, cfg.tokens));
   const css = S.cssText(all.css, ":root:root:root");
   if (css) parts.push(`<style id="ug-theme-tokens">${css.replace(/</g, "\\3c ")}</style>`);

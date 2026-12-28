@@ -6,10 +6,20 @@
 import { applySecurityHeaders } from "./api/theme/edge.js";
 
 const TOKEN_RE = /^[0-9a-f-]{36}$/i;
-const page = (title, text, extra = "") => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#CDBD45"><title>${title} | UNDERGROUND</title><link rel="icon" href="/assets/favicon.svg?v=bill-1"><link rel="stylesheet" href="/assets/bill.css?v=b1"></head>
-<body class="leaf"><header class="top"><a class="home" href="/" aria-label="UNDERGROUND, today's bill"><span class="logo" data-logo="Underground" data-kind="black" data-lines="UNDERGROUND" data-level="4" data-reach=".2"><span class="name">Underground</span></span></a></header>
-<main class="page-h axis"><h1 class="big">${title}</h1><p class="lead">${text}</p>${extra}<p class="pair"><a class="barb" href="/">See today's bill</a></p></main>
-<script src="/assets/thorns.js?v=b1"></script><script src="/assets/stage.js?v=b1"></script></body></html>`,
+const page = (title, text, extra = "") => new Response(`<!doctype html><html lang="en" data-floor="office"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#1a1613"><title>${title} | UNDERGROUND</title><link rel="icon" href="/assets/favicon.svg?v=floors-1"><link rel="stylesheet" href="/assets/floors.css?v=f1"></head>
+<body class="leaf"><div class="lift">
+  <div class="lift-top"><a class="mark" href="/" aria-label="UNDERGROUND, the news">UNDERGROUND</a><p aria-hidden="true"><b>B5</b></p></div>
+  <nav aria-label="Main">
+    <a class="lb" href="/" data-floor="news"><i></i><b>News</b></a>
+    <a class="lb" href="/#/bands" data-floor="bands"><i></i><b>Bands</b></a>
+    <a class="lb" href="/#/music" data-floor="radio"><i></i><b>Radio</b></a>
+    <a class="lb" href="/#/charts" data-floor="charts"><i></i><b>Charts</b></a>
+    <a class="lb" href="/#/menu" data-floor="office"><i></i><b>Menu</b></a>
+  </nav>
+</div>
+<header class="hall on" data-size="low"><div class="place"><picture><source media="(min-width:680px)" srcset="/assets/floors/office-wide.webp?v=f1"><img class="lit" src="/assets/floors/office.webp?v=f1" alt=""></picture></div><div class="beam"><a class="mark" href="/" aria-label="UNDERGROUND, the news">UNDERGROUND</a></div></header>
+<div class="sill" data-floor="office"><p><b>B5</b><span>Office</span><em>Newsletter</em></p></div>
+<main class="inner"><div class="sign title"><h1>${title}</h1><p>${text}</p>${extra}<p><a class="key ivory" href="/">Go to the news</a></p></div></main></body></html>`,
   { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 const INVALID = () => page("Link not valid", "This unsubscribe link is broken or incomplete. Email hello@mikasa.me and we will remove you by hand.");
 
@@ -27,7 +37,7 @@ export async function onRequestGet({ request }) {
   const token = new URL(request.url).searchParams.get("t") || "";
   if (!TOKEN_RE.test(token)) return INVALID();
   return page("Unsubscribe?", "Press the button to stop receiving the UNDERGROUND newsletter.",
-    `<form method="post" action="/unsubscribe?t=${encodeURIComponent(token)}" class="pair"><button class="blade" type="submit">Unsubscribe</button></form>`);
+    `<form method="post" action="/unsubscribe?t=${encodeURIComponent(token)}"><button class="key big" type="submit">Unsubscribe</button></form>`);
 }
 export async function onRequestPost({ request, env }) {
   const token = new URL(request.url).searchParams.get("t");

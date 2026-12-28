@@ -6,25 +6,24 @@
   // Official address is music.mikasa.me: move visitors from the old pages.dev address (keeps the page they asked for)
   if (location.hostname === "underground-music.pages.dev") location.replace("https://music.mikasa.me" + location.pathname + location.search + location.hash);
 </script>
-<link rel="icon" href="/assets/favicon.svg?v=bill-1" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=bill-1">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=bill-1">
+<link rel="icon" href="/assets/favicon.svg?v=floors-1" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=floors-1">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=floors-1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#CDBD45">
+<meta name="theme-color" content="#b5b7b8">
 <meta name="robots" content="noindex">
 <style>html.gate body { visibility: hidden; }</style>
 <script>document.documentElement.classList.add("gate");</script>
 <title>Admin | UNDERGROUND</title>
-<link rel="preload" href="/assets/fonts/grenze-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/bill.css?v=b1">
-<link rel="stylesheet" href="/assets/admin.css?v=b1">
+<link rel="preload" href="/assets/fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/admin.css?v=f1">
 </head>
 <body>
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="UNDERGROUND, back to site"><span class="logo" data-logo="Underground" data-kind="black" data-lines="UNDERGROUND" data-level="4" data-reach=".2"><span class="name">Underground</span></span></a>
+    <a class="brand" href="/" aria-label="UNDERGROUND, back to site">UNDERGROUND</a>
     <div id="userBar" style="display:flex;align-items:center;gap:10px" hidden>
       <span class="mono muted" id="userEmail"></span>
       <button class="btn btn-sm" type="button" id="logoutBtn">Sign out</button>
@@ -286,8 +285,8 @@
     <div class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-panel="settings" hidden>
       <section class="panel card-pad tm" id="themeManager" aria-labelledby="tmTitle" style="margin-bottom:20px">
         <div class="card-head"><h2 id="tmTitle">Appearance</h2></div>
-        <p class="muted" style="margin:0">Tampilan situs adalah The Bill: satu poster konser untuk setiap hari, dengan kertas dan tinta yang berganti mengikuti hari. Di sini kamu bisa mengganti tiga warnanya untuk halaman depan dan halaman tanpa tanggal, misalnya untuk acara khusus.</p>
-        <div class="alert warning" id="tmSetup" hidden><span style="color:var(--warning)">!</span><div><strong>Database tema belum dipasang</strong><span class="muted">Jalankan <span class="mono">supabase/themes.sql</span> di Supabase → SQL Editor, lalu muat ulang. Sampai saat itu semua pengunjung memakai The Bill dengan warna harian, dan tombol simpan/terapkan dinonaktifkan.</span></div></div>
+        <p class="muted" style="margin:0">Situs ini sebuah gedung bawah tanah dengan lima lantai, dan tiap lantai punya catnya sendiri. Di sini kamu bisa mengganti tiga warna: papan, tulisan di papan, dan cat lantai News (juga warna tombol utamanya). Warna lantai lain tetap. Tidak ada yang berubah untuk pengunjung sebelum kamu menekan <strong>Apply Theme</strong>.</p>
+        <div class="alert warning" id="tmSetup" hidden><span style="color:var(--warning)">!</span><div><strong>Database tema belum dipasang</strong><span class="muted">Jalankan <span class="mono">supabase/themes.sql</span> di Supabase → SQL Editor, lalu muat ulang. Sampai saat itu semua pengunjung memakai warna bawaan, dan tombol simpan/terapkan dinonaktifkan.</span></div></div>
         <div class="tm-status" id="tmStatus" aria-live="polite"></div>
         <h3>Tampilan</h3>
         <div class="tm-grid" id="tmGrid"></div>
@@ -295,7 +294,7 @@
         <div class="tm-editor">
           <div class="tm-fields">
             <div class="wide tm-fields" id="tmColours" style="padding:0"></div>
-            <label class="field"><span>Nama draf</span><input class="input" id="tmName" maxlength="80" placeholder="Misal: Kertas hitam November"></label>
+            <label class="field"><span>Nama draf</span><input class="input" id="tmName" maxlength="80" placeholder="Misal: Papan kuning November"></label>
             <label class="field"><span>Catatan <span class="hint">(opsional)</span></span><input class="input" id="tmNote" maxlength="200" placeholder="Untuk riwayat"></label>
             <div class="wide tm-actions"><button class="btn btn-sm btn-ghost" type="button" id="tmDefaults">Isi nilai bawaan</button><button class="btn btn-sm btn-ghost" type="button" id="tmFromActive">Mulai dari tema aktif</button></div>
           </div>
@@ -315,7 +314,7 @@
         <ul class="tm-list" id="tmConfigs"></ul>
         <h3>Riwayat perubahan</h3>
         <ul class="tm-list" id="tmHistory"></ul>
-        <div class="tm-actions"><button class="btn btn-danger" type="button" id="tmReset">Kembali ke warna harian</button></div>
+        <div class="tm-actions"><button class="btn btn-danger" type="button" id="tmReset">Kembali ke warna bawaan</button></div>
         <dialog class="tm-dialog" id="tmDialog" aria-labelledby="tmDlgTitle"><form method="dialog">
           <h3 id="tmDlgTitle"></h3><p id="tmDlgBody"></p>
           <div class="tm-actions"><button class="btn btn-ghost" value="cancel">Batal</button><button class="btn btn-primary" id="tmDlgOk" value="ok">Lanjutkan</button></div>
@@ -386,12 +385,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous"></script>
-<script src="/assets/thorns.js?v=b1"></script>
-<script src="/assets/stage.js?v=b1"></script>
 <script src="/assets/ui.js"></script>
 <script src="/assets/audiotags.js"></script>
 <script src="/assets/genres.js"></script>
-<script src="/assets/theme/schema.js?v=b1"></script>
+<script src="/assets/theme/schema.js?v=f1"></script>
 <script src="/assets/trim.js?v=tr1"></script>
 <script>
 const sb = window.supabase.createClient("https://lhhmzfwjznlwkentbakv.supabase.co", "sb_publishable_MQDqmSmPb3qiSODbBOSKmA_U7aBEFtN");
@@ -1857,6 +1854,6 @@ $("cfGo").onclick = async () => {
 sb.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_OUT") showLogin(); });
 session().catch(() => showLogin());
 </script>
-<script src="/assets/theme/manager.js?v=b1"></script>
+<script src="/assets/theme/manager.js?v=f1"></script>
 </body>
 </html>

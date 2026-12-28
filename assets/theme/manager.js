@@ -12,8 +12,8 @@
   var sb = A.sb, toast = A.toast, esc = A.esc;
   var $ = function (id) { return document.getElementById(id); };
 
-  // Tokens the editor offers: the three The Bill uses. Typography and shapes are part of the design.
-  var COLOURS = [["bg", "Kertas"], ["ink", "Tinta utama"], ["accent", "Tinta kedua"]];
+  // Tokens the editor offers: the three the design uses. Typography, shapes and the paint of the other floors are part of the design.
+  var COLOURS = [["bg", "Papan"], ["ink", "Tulisan di papan"], ["accent", "Cat lantai News"]];
   // Theme selection is intentionally fixed to the sole supported theme.
   var st = { loaded: false, busy: false, missing: false, active: null, activeRow: null, configs: [], history: [], themeId: S.DEFAULT_THEME, values: {}, extra: {}, configId: null, name: "", note: "" };
 
@@ -26,7 +26,7 @@
     if (err.code === "42501" || /not allowed/i.test(err.message || "")) return "Butuh admin dengan verifikasi dua langkah. Muat ulang panel dan masukkan kode 6 digit.";
     return err.message || String(err);
   }
-  function themeName() { return "The Bill"; }
+  function themeName() { return S.THEMES[0].name; }
   function fmt(ts) { try { return new Date(ts).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return ts || ""; } }
   // Every theme has its own token set (S.base: defaults + the theme's tokens); edits are made on top
   // of it and only what differs from it is stored.
@@ -104,8 +104,8 @@
     $("tmStatus").innerHTML =
       '<span class="sw" aria-hidden="true"><i style="background:' + f.bg + '"></i><i style="background:' + f.ink + '"></i><i style="background:' + f.accent + '"></i></span>' +
       "<div><span class=\"tm-live\">Aktif untuk semua pengunjung</span><b>" + esc(themeName(a.theme)) + "</b><small>" +
-      (st.missing ? "Belum ada tabel tema: warna mengikuti hari." :
-        "Versi " + esc(a.version) + (st.activeRow ? " · diterapkan " + esc(fmt(st.activeRow.applied_at)) : "") + " · " + (Object.keys(S.resolve(a.theme, a.tokens)).length ? "warna diatur sendiri" : "warna mengikuti hari")) +
+      (st.missing ? "Belum ada tabel tema: warna bawaan dipakai." :
+        "Versi " + esc(a.version) + (st.activeRow ? " · diterapkan " + esc(fmt(st.activeRow.applied_at)) : "") + " · " + (Object.keys(S.resolve(a.theme, a.tokens)).length ? "warna diatur sendiri" : "warna bawaan")) +
       "</small></div>" +
       '<button class="btn btn-sm btn-ghost" type="button" id="tmReload">Muat ulang</button>';
     $("tmReload").onclick = function () { load(); };
@@ -113,7 +113,7 @@
 
   function renderGrid() {
     var el = $("tmGrid");
-    if (el) el.innerHTML = '<div class="tm-card" aria-current="true"><span class="nm">The Bill</span><span class="ds">Poster konser harian. Tanpa pengaturan, setiap hari punya kertas dan tinta sendiri. Kalau warna di bawah diubah dan diterapkan, warna itu dipakai untuk halaman depan, radio, tangga lagu dan halaman lain; poster tiap tanggal tetap berwarna sesuai harinya.</span><span class="tm-badges"><span class="tm-badge active">Aktif</span></span></div>';
+    if (el) el.innerHTML = '<div class="tm-card" aria-current="true"><span class="nm">' + esc(themeName()) + '</span><span class="ds">Gedung bawah tanah lima lantai. Tanpa pengaturan, situs memakai warna aslinya. Kalau warna di bawah diubah dan diterapkan, warna itu dipakai untuk papan dan lantai News.</span><span class="tm-badges"><span class="tm-badge active">Aktif</span></span></div>';
   }
 
   function renderEditor() {
@@ -126,24 +126,19 @@
   }
 
   function contrast() {
-    var rows = [["Tinta utama di atas kertas", "ink", "bg", 7], ["Tinta kedua di atas kertas", "accent", "bg", 4.5]];
+    var rows = [["Tulisan di atas papan", "ink", "bg", 7], ["Tulisan putih di atas cat", "#FFFFFF", "accent", 4.5]];
     $("tmContrast").innerHTML = rows.map(function (r) {
-      var c = S.contrast(st.values[r[1]], st.values[r[2]]) || 0;
+      var c = S.contrast(st.values[r[1]] || r[1], st.values[r[2]]) || 0;
       var good = c >= r[3];
       return '<div>' + esc(r[0]) + ': <span class="' + (good ? "ok" : "bad") + '">' + c.toFixed(1) + ":1" + (good ? " ✓" : " · terlalu rendah (min. " + r[3] + ":1)") + "</span></div>";
     }).join("");
   }
 
-  // The sample is a small poster drawn by the site's own engine, so it shows what visitors will get.
+  // The sample is one sign on the news floor: the wall, a headline, a line of text and a key.
   function renderSample() {
     var v = st.values, s = $("tmSample");
-    if (!s.firstChild) s.innerHTML = '<p class="mid" data-t="Friday">Friday</p>' +
-      '<span class="logo" data-logo="Underground" data-kind="black" data-lines="UNDER|GROUND" data-seed="2" data-level="6" data-reach=".3"><span class="name">Underground</span></span>' +
-      '<p class="tm-line">Judul cerita memakai tinta utama di atas kertas</p>' +
-      '<p class="act-m">Keterangan dan akar logo memakai tinta kedua</p>' +
-      '<p><span class="blade">Tombol</span></p>';
-    s.style.setProperty("--paper", v.bg); s.style.setProperty("--ink", v.ink); s.style.setProperty("--ink2", v.accent);
-    if (window.Stage) { window.Stage.mount(s); window.Stage.redraw(s); }
+    if (!s.firstChild) s.innerHTML = '<p class="wall">News</p><p class="tm-line">Judul cerita di atas papan</p><p>Isi cerita memakai warna tulisan yang sama.</p><p class="key">Tombol</p>';
+    s.style.setProperty("--s-bg", v.bg); s.style.setProperty("--s-ink", v.ink); s.style.setProperty("--s-accent", v.accent);
   }
 
   function renderConfigs() {
@@ -227,7 +222,7 @@
   }
 
   async function reset() {
-    var ok = await ask("Kembalikan warna ke warna harian?", "Semua pengunjung akan melihat kertas dan tinta sesuai hari, tanpa pengaturan tambahan. Versi saat ini tetap ada di Riwayat dan bisa di-Restore.", "Reset ke bawaan", true);
+    var ok = await ask("Kembalikan ke warna bawaan?", "Semua pengunjung akan melihat warna asli desain ini, tanpa pengaturan tambahan. Versi saat ini tetap ada di Riwayat dan bisa di-Restore.", "Reset ke bawaan", true);
     if (!ok) return;
     await run("Reset gagal", async function () {
       var r = await sb.rpc("ug_reset_theme", { p_note: "Reset dari Theme Manager" });
@@ -253,7 +248,7 @@
       $("tmt-" + c[0]).addEventListener("change", function (e) {
         var v = String(e.target.value).trim().toUpperCase(); if (v && v[0] !== "#") v = "#" + v;
         if (/^#[0-9A-F]{6}$/.test(v)) { st.values[c[0]] = v; $("tmc-" + c[0]).value = v.toLowerCase(); contrast(); renderSample(); }
-        else { e.target.value = st.values[c[0]]; toast("warning", "Format warna", "Gunakan format #RRGGBB, misalnya #CDBD45."); }
+        else { e.target.value = st.values[c[0]]; toast("warning", "Format warna", "Gunakan format #RRGGBB, misalnya #F1EFE7."); }
       });
     });
     $("tmName").addEventListener("input", function (e) { st.name = e.target.value; });
