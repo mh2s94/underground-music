@@ -21,8 +21,13 @@ for (const vp of [{ width: 1280, height: 860, tag: "desktop" }, { width: 390, he
   p.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource|cloudflareinsights\.com|^Permissions policy violation: compute-pressure/.test(m.text())) errs.push(m.text()); });
   const until = async (fn, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.evaluate(fn)) return true; await p.waitForTimeout(100); } return false; };
 
+  // The opening is drawn on one canvas that has room for the longest thorns from the start: if it were
+  // measured again on the way, the roots would be cut off in a straight line.
+  await p.addInitScript(() => { const seen = (window.__opening = new Set()), look = () => { const k = document.querySelector("#load canvas"); if (k && k.height) seen.add(k.height); if (!document.documentElement.classList.contains("is-open")) requestAnimationFrame(look); }; requestAnimationFrame(look); });
   await p.goto(BASE + "/", { waitUntil: "load" });
   ok(await until(() => document.documentElement.classList.contains("is-open") && !document.getElementById("load")), `${tag} the opening ends and gives the page free`);
+  const sizes = await p.evaluate(() => [...window.__opening]);
+  ok(sizes.length <= 1, `${tag} the opening logo keeps its room while it grows`, sizes.join(" → "));
   ok(await until(() => window.UG && window.UG.articles.length > 0 && document.querySelectorAll("#days .bill").length > 3), `${tag} posters of several days are on the page`);
   ok(await until(() => !!document.querySelector("#mast.is-drawn canvas")), `${tag} the masthead is drawn`);
   const st = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, fb: document.documentElement.getAttribute("data-theme-fallback"), day: document.documentElement.dataset.day, ids: window.UGTheme.themes().map((t) => t.id) }));

@@ -171,7 +171,7 @@
     for (const el of all.keys()) if (!el.isConnected) { nearby.unobserve(el); onScreen.unobserve(el); all.delete(el); }
   }
   const logoOf = (el) => all.get(el);
-  const redraw = (host) => { for (const [el, o] of all) if (o.near && (!host || host.contains(el))) { if (o instanceof Logo) { o.fitG = 0; if (o.fit(o.rest)) o.draw(o.seen ? o.rest : 0); } else o.img && o.draw(); } };
+  const redraw = (host) => { for (const [el, o] of all) if (o.near && (!host || host.contains(el))) { if (o instanceof Logo) { o.fitG = 0; if (o.fit(o.keep ? 1 : o.rest)) o.draw(o.keep ? o.g : o.seen ? o.rest : 0); } else o.img && o.draw(); } };
 
   // Hold a logo to read it. A mouse does it by pointing.
   const target = (e) => { const a = e.target.closest?.("a, button, h1"); const el = a && a.querySelector("[data-logo]:not([data-bend])"); return el ? all.get(el) : null; };
