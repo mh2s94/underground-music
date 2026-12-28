@@ -60,8 +60,8 @@ The Theme Manager can replace the paper of the day for pages without a date: see
 
 ## Lettering
 
-`assets/thorns.js` holds a skeleton for every letter. `Thorns.make(name, options)` returns outlines that depend on
-one number, the growth *g*: 0 is a plain word, 1 is a logo nobody can read. The same name always grows the same logo.
+`assets/thorns.js` holds a skeleton for every letter. `Thorns.make(name, options)` builds a logo, `Thorns.paths(logo, g)`
+draws it at the growth *g*: 0 is a plain word, 1 is a logo nobody can read. The same name always grows the same logo.
 `data-kind` picks one of six species from the genre: black, death, thrash, core, doom, heavy.
 
 - **The logos are drawn by our engine from the letters of the name. They are not the bands' own logos**, and no page
@@ -79,7 +79,7 @@ one number, the growth *g*: 0 is a plain word, 1 is a logo nobody can read. The 
 | --- | --- | --- |
 | First visit | the logo grows with the real progress of loading, then splits in two spiked halves | ends when the stories are there; a tap or key skips it |
 | Page change | two halves of the next paper run into each other | 240 ms |
-| A logo comes into view | it grows once | up to 0.9 s |
+| A logo comes into view | it grows once | about 1 s |
 | A song plays | thorns of that band pulse, the rope of the strip burns down | while playing |
 | Pressing | `scale(.94–.97)` | 140 ms |
 
@@ -101,6 +101,6 @@ Only `transform` and `opacity` are animated; logos and photos are canvases that 
 
 - `node tests/thorns.test.mjs`: every letter can be drawn, growth 0 is plain, the same name gives the same logo, the
   outline stays inside its limits.
-- `node .github/scripts/themes-check.mjs <url>`: opening, posters, every page, names of controls, keyboard, Back,
+- `node .github/scripts/themes-check.mjs <url>`: opening (its logo is never cut off), posters, every page, names of controls, keyboard, Back,
   readability control and Theme Manager colours, on a desktop, a phone and a phone with less motion.
 - Look at all seven papers before a release: the paper follows the visitor's clock, so set the date of the test browser.

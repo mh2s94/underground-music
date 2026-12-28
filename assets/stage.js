@@ -57,10 +57,12 @@
       const w = this.el.clientWidth; if (!w || !this.lg) return false;
       const lg = this.lg, b = T.bounds(lg, clamp(g, .05, 1)), r = ratio(), x0 = b.x, x1 = b.x + b.w, y0 = b.y, y1 = b.y + b.h;
       if (!this.cv) { this.cv = doc.createElement("canvas"); this.cv.setAttribute("aria-hidden", "true"); this.el.append(this.cv); this.c = this.cv.getContext("2d"); }
-      const k = this.k = w / lg.W, W = Math.ceil((x1 - x0) * k), H = Math.ceil((y1 - y0) * k);
-      this.w = w; this.fitG = g; this.x0 = x0; this.y0 = y0;
+      const k = this.k = w / lg.W, W = Math.ceil((x1 - x0) * k) + 1, H = Math.ceil((y1 - y0) * k) + 1;
+      // The canvas starts on a whole pixel of the screen, otherwise the ink gets a soft edge
+      const at = this.el.getBoundingClientRect(), d = window.devicePixelRatio || 1, snap = (v, o) => Math.floor((v + o) * d) / d - o, X = snap(x0 * k, at.left + scrollX), Y = snap(y0 * k, at.top + scrollY);
+      this.w = w; this.fitG = g; this.x0 = X / k; this.y0 = Y / k;
       this.cv.width = Math.ceil(W * r); this.cv.height = Math.ceil(H * r); this.r = r;
-      this.cv.style.cssText = `width:${W}px;height:${H}px;transform:translate(${(x0 * k).toFixed(1)}px,${(y0 * k).toFixed(1)}px)`; // moved, not laid out: the page never shifts
+      this.cv.style.cssText = `width:${W}px;height:${H}px;transform:translate(${X.toFixed(3)}px,${Y.toFixed(3)}px)`; // moved, not laid out: the page never shifts
       Object.assign(this, colours(this.el));
       return true;
     }
