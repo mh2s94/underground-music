@@ -1,3 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" fill="none">
-  <path d="M2 20h7l5-11 7 22 7-17 6 10 7-16 7 24 6-12h10" stroke="#fff" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>UNDERGROUND</title><defs><linearGradient id="c" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="56"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#b9bfc6"/><stop offset=".46" stop-color="#f7f8fa"/><stop offset=".6" stop-color="#d4d8dd"/><stop offset=".68" stop-color="#4d5359"/><stop offset=".84" stop-color="#7d838a"/><stop offset="1" stop-color="#e4e7ea"/></linearGradient></defs><rect width="64" height="64" rx="14"/><path d="M20.5 15.5V34a11.5 11.5 0 0 0 23 0V15.5" fill="none" stroke="url(#c)" stroke-width="12" stroke-linecap="round"/></svg>

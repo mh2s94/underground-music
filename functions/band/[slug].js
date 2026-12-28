@@ -24,9 +24,9 @@ export async function onRequestGet({ request, env, params }) {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:title" content="${esc(name)} — UNDERGROUND">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image" content="${SITE}/assets/og.png?v=metal-1">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${SITE}/assets/og.png">`;
+<meta name="twitter:image" content="${SITE}/assets/og.png?v=metal-1">`;
   const drop = { element(e) { e.remove(); } };
   return new HTMLRewriter()
     .on("title", { element(e) { e.setInnerContent(name + " — UNDERGROUND"); } })
