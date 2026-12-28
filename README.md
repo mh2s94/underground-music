@@ -5,10 +5,9 @@ deathcore, hardcore, black and death metal and about 415 related genres. It publ
 features, runs a music library ("Basement radio") with a persistent player, community and global charts, band
 profiles, a newsletter, and a small community of members who comment, save stories and send demos.
 
-The look is **The Bill**: every day is one concert poster, on the coloured paper of its weekday, in two inks, on one
-axis down the middle. Band names are grown into black, thorny logos by the site's own lettering engine, and the
-visitor decides how hard they are to read. No cards, boxes, shadows, gradients or dark mode
-([DESIGN.md](docs/DESIGN.md)).
+The look is **Five Floors Down**: the magazine is a building under the street. News is on B1, bands on B2, the radio on
+B3, the charts on B4, the office on B5, and a lift panel with five named buttons is always in reach. One rule decides
+everything: what can be pressed is a key that stands out and carries its name ([DESIGN.md](docs/DESIGN.md)).
 
 > **New here (human or AI)?** Read this file, then [docs/DEVELOPMENT-GUIDE.md](docs/DEVELOPMENT-GUIDE.md) (the
 > permanent rules), then [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) (what is verified, unverified and
@@ -43,7 +42,7 @@ visitor decides how hard they are to read. No cards, boxes, shadows, gradients o
 | Band profiles | `/band/<slug>`: stories, tracks, ratings, Deezer data, related bands |
 | Community | Accounts with email confirmation, profile, comments, saved stories, demo submissions, self-deletion |
 | Newsletter | Sign-up, admin sends via Resend, one-click unsubscribe |
-| Theme Manager | The look is **The Bill**: one poster per day, in the colours of its weekday ([DESIGN.md](docs/DESIGN.md)). The admin can replace the three colours of the undated pages for all visitors without a redeploy, or go back: preview in a new tab, Apply, Restore, Reset, history |
+| Theme Manager | The look is **Five Floors Down** ([DESIGN.md](docs/DESIGN.md)). The admin can replace three colours (signs, the words on them, the paint of the news floor) for all visitors without a redeploy, or go back: preview in a new tab, Apply, Restore, Reset, history |
 | Footer "Where our readers are" | Share of readers per country from Cloudflare Web Analytics |
 
 Not available: gigs/calendar (removed),
@@ -53,7 +52,7 @@ captcha (Turnstile not configured yet).
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Static HTML + vanilla JavaScript, no build step, no framework. `index.html` + `assets/bill.js` (public single-page app), `admin.html` (admin panel, inline script), plain CSS. Lettering and motion: `assets/thorns.js`, `assets/stage.js`, Theatre.js core for the opening. Fonts are served from the site itself |
+| Frontend | Static HTML + vanilla JavaScript, no build step, no framework. `index.html` + `assets/floors.js` (public single-page app), `admin.html` (admin panel, inline script), plain CSS. Lamps, lift ride and opening: `assets/lift.js` with Theatre.js core. Fonts are served from the site itself |
 | Client library | supabase-js **2.119.0**, from jsDelivr, pinned with Subresource Integrity |
 | Hosting + edge | Cloudflare Pages (static files from the repo root) + Pages Functions (`functions/`, file path = URL) + `functions/_middleware.js` on every page |
 | Database | Supabase PostgreSQL with Row Level Security on every table; SQL functions (`ug_*`) for privileged actions |
@@ -83,10 +82,10 @@ Browser ──► Supabase directly (supabase-js, publishable key): reads, sign-
 index.html, admin.html, privacy.html, terms.html   Pages (public app, admin panel, legal)
 _headers        Security headers for static files      _routes.json   Which URLs run Functions
 robots.txt, manifest.webmanifest
-assets/         bill.js (public app) · bill.css (paper, inks, type, layout) · admin.css (the panel)
-                thorns.js (grows the band logos) · stage.js (everything drawn or moving) · trim.js (song cuts)
+assets/         floors.js (public app) · floors.css (paint, signs, keys, layout) · admin.css (the panel)
+                lift.js (lamps, ride between floors, opening) · floors/ (photographs) · trim.js (song cuts)
                 ui.js (escaping, toasts) · genres.js (taxonomy) · audiotags.js (ID3/FLAC/MP4 tags)
-  fonts/ vendor/  Grenze + Grenze Gotisch (OFL) · Theatre.js core (Apache-2.0)
+  fonts/ vendor/  Overpass + Stick No Bills (OFL) · Theatre.js core (Apache-2.0)
   theme/        schema.js (theme catalogue + sanitizer, shared with the edge) · runtime.js (UGTheme)
                 preview.js (admin draft preview) · manager.js (Theme Manager)
 functions/      _middleware.js · a/[slug].js · band/[slug].js · sitemap.xml.js · unsubscribe.js
@@ -94,15 +93,15 @@ functions/      _middleware.js · a/[slug].js · band/[slug].js · sitemap.xml.j
                 newsletter/send · music/[[path]] · telegram/{digest,webhook,lib} · theme/{edge,refresh}
                 aal.js (2FA check) · genres-data.js (server copy of the taxonomy)
 supabase/       SQL migrations, run in the Supabase SQL editor in the order of docs/DATABASE.md
-tests/          theme-edge (edge) · themes (catalogue, colours) · thorns (lettering) · csp · supabase-js-pin (SRI) · …
-ops/brand/      build.mjs + render.mjs: icons and share picture, drawn by the lettering engine
+tests/          theme-edge (edge) · themes (catalogue, colours) · floors (every button is a named key) · csp · supabase-js-pin (SRI) · …
+ops/brand/      the 3D scenes behind the photographs of the floors, the buttons, the icons and the share picture
 .github/        workflows/ (telegram-digest, smoke-production, preview-check) · scripts/
 docs/           Detailed documentation (table below)
 ```
 
 **Main flows** (full diagrams: [ARCHITECTURE.md](docs/ARCHITECTURE.md)):
 
-- **Public site.** `bill.js` loads published articles, tracks and charts from Supabase with the publishable
+- **Public site.** `floors.js` loads published articles, tracks and charts from Supabase with the publishable
   key; RLS decides what is visible. Routes are client-side (`/articles`, `/music`, …); `/a/<slug>` and
   `/band/<slug>` are rendered by Functions with real meta tags for Google and link previews.
 - **Admin panel.** Sign-in → admin membership (`admin_users`) → 2FA (`aal2`). The panel talks to Supabase
@@ -207,8 +206,8 @@ Details: [DEPLOYMENT.md](docs/DEPLOYMENT.md) (every environment variable), [TROU
    Functions are plain ES modules (`node --input-type=module -e "import('file://…/functions/api/x.js')"`).
 3. **Tests**:
    - `node tests/theme-edge.test.mjs`: middleware, cache, theme fallback (no packages)
-   - `node tests/themes.test.mjs`: theme catalogue, tokens, contrast of the seven papers
-   - `node tests/thorns.test.mjs`: the lettering engine
+   - `node tests/themes.test.mjs`: theme catalogue, tokens, contrast of the five paints
+   - `node tests/floors.test.mjs`: every button and link is a key with a name
    - `node tests/supabase-js-pin.test.mjs`: pinned supabase-js and SRI hash (needs network)
    - `node .github/scripts/themes-check.mjs <url>`: the design in a real browser, desktop and phone (needs Playwright)
    - `bash .github/scripts/smoke-production.sh <url>`: read-only checks of any deployment
@@ -236,7 +235,7 @@ Details: [DEPLOYMENT.md](docs/DEPLOYMENT.md) (every environment variable), [TROU
 
 | Date | Change |
 | --- | --- |
-| 2026-12-28 | New look "The Bill" for the whole site and the admin panel (branch `redesign/the-bill`, waiting for the owner's ACC) |
+| 2026-12-29 | New look "Five Floors Down" for the whole site and the admin panel (branch `redesign/five-floors`, waiting for the owner's ACC); it takes the place of "The Bill" (branch `redesign/the-bill`, never merged) |
 | 2026-11-19 | Themes 01–10 built and ready in the Theme Manager (PR pending owner ACC) |
 | 2026-11-19 | Final Audit; supabase-js pinned with SRI; production smoke test; documentation brought up to date |
 | 2026-11-18 | PR #50 theme edge resilience (2 s timeout, last valid theme) |
@@ -256,7 +255,7 @@ change, and use the [release checklist](docs/DEVELOPMENT-GUIDE.md#testing-checkl
 | [docs/SECURITY.md](docs/SECURITY.md) | Accounts, admin membership, 2FA, headers/CSP/HSTS, supabase-js SRI, Turnstile, rate limits, secrets |
 | [docs/AI-SYSTEM.md](docs/AI-SYSTEM.md) | Providers, models, fallback, timeouts, manual generator, Auto-write and batch drafting |
 | [docs/MUSIC-SYSTEM.md](docs/MUSIC-SYSTEM.md) | Upload limits, R2 vs Supabase, streaming, tags, player, charts and ratings |
-| [docs/DESIGN.md](docs/DESIGN.md) | The look, The Bill: idea, paper and inks, lettering, motion, rules |
+| [docs/DESIGN.md](docs/DESIGN.md) | The look, Five Floors Down: idea, floors, keys, lamps, motion, rules |
 | [docs/THEMES.md](docs/THEMES.md) | Theme engine, edge middleware, Theme Manager |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Pages settings, bindings, environment variables, DNS and email, GitHub Actions |
 | [docs/NEWS-PUBLISHER.md](docs/NEWS-PUBLISHER.md) | RSS publisher eligibility, limits, secrets, migration and rollback |

@@ -1,108 +1,121 @@
-# Design: The Bill
+# Design: Five Floors Down
 
-The look of UNDERGROUND since the redesign of 2026-12-28. This file says what the design is, where each part
-lives, and which rules keep it whole. Status labels are defined in [PROJECT-STATUS.md](PROJECT-STATUS.md#status-labels).
+The look of UNDERGROUND since the redesign of 2026-12-29. This file says what the design is, where each part lives,
+and which rules keep it whole. Status labels are defined in [PROJECT-STATUS.md](PROJECT-STATUS.md#status-labels).
+
+It replaces "The Bill" (2026-12-28, branch `redesign/the-bill`, never merged): the owner tried that one on his phone
+and could not tell where to press. This one is built around that remark.
 
 ## The idea
 
-A concert poster is called a *bill*. In extreme music it is black lettering nobody can read, printed in one or two
-inks on coloured paper. That is the whole site: **every day is one poster**. The bands of the day's stories are its
-line-up, the biggest story is the headliner, and the next day hangs under it.
+UNDERGROUND is taken at its word: the magazine is a building under the street. Every section is a floor, you travel by
+lift, and the lift panel with its five buttons is always there. The walls are painted like a car park, the texts hang
+on enamel signs, the controls are steel, and one sentence decides everything else:
 
-It is meant to look nothing like a modern website. So there are no cards, boxes, grids, shadows, gradients, rounded
-corners, dark mode, hero with two buttons, icons in circles, blur, or things that fade up while scrolling.
+> **What can be pressed is a key: it stands out, it has a colour, and it carries its name. What lies flat is never a
+> button.**
 
-| Modern habit | Here |
-| --- | --- |
-| Cards in a grid | One axis down the middle; size and lettering say what matters |
-| Neutral background with one accent | Seven coloured papers, one per weekday, two inks each |
-| Lines, boxes and shadows separate things | Paper separates things: posters end in torn claws |
-| Sans-serif interface type | Grenze and Grenze Gotisch, a blackletter that can be read |
-| Photos in frames | Photos cut into the lines of an engraving, in one ink |
-| Menu at the top, burger on phones | One strip at the bottom of every screen, its thorny rope is the seek bar |
-| Spinner | The logo grows its thorns while the site really loads |
-| Everything easy at once | The visitor decides how hard the logos are to read, from 0 to 11 |
+| Floor | Section | Paint | What stands there |
+| --- | --- | --- | --- |
+| B1 | News, every story, search, one story | red `#C8371A` | bundles of newspapers |
+| B2 | Bands, one band | green `#0D6E49` | amplifiers |
+| B3 | Basement Radio | blue `#1B4AA9` | loudspeakers |
+| B4 | Charts | yellow `#F0B213` | oil drums, stacked like bars |
+| B5 | Office: about, account, saved stories, legal pages | black `#242321` | filing cabinets, a desk with a lamp |
+
+It is meant to look nothing like a modern website, so there is no neutral page with one accent, no flat rounded
+rectangle that may or may not be a button, no icon without a word in the navigation, no menu hidden behind three lines
+at the top, nothing that fades up while scrolling, no blur and no glass.
 
 ## Files
 
 | Part | File |
 | --- | --- |
-| Paper, inks, type, every page | `assets/bill.css` (tokens at the top) |
-| The lettering engine | `assets/thorns.js` (no network, no storage, no dependencies) |
-| Everything drawn or moving: logos, photos, claws, rope, opening, page change | `assets/stage.js` |
-| Data, accounts, player, routing, page markup | `assets/bill.js` |
-| Admin panel | `assets/admin.css` on top of `bill.css` |
-| Opening sequence | `assets/vendor/theatre-core.js` (Theatre.js core 0.7.2, Apache-2.0), loaded late; the site works without it |
+| Paint, enamel, keys, every page | `assets/floors.css` (tokens at the top) |
+| The building: lamps, the ride, the opening, the light switch | `assets/lift.js` |
+| Data, accounts, player, routing, page markup | `assets/floors.js` |
+| Admin panel, the "control room" | `assets/admin.css` (stands alone, `floors.css` is not loaded there) |
+| Photographs of the floors, concrete, steel, the five buttons | `assets/floors/`, made by [`ops/brand/`](../ops/brand/README.md) |
+| Icons | one `<svg>` with symbols at the top of `index.html`, used as `<use href="#i-name">` |
+| Opening sequence | `assets/vendor/theatre-core.js` (Theatre.js core 0.7.2, Apache-2.0), loaded late; the gate opens without it too |
 | Fonts | `assets/fonts/` (SIL Open Font License, served from the site itself) |
-| Icons, share picture | drawn by the same engine: [`ops/brand/`](../ops/brand/README.md) |
 
-`index.html`, `privacy.html`, `terms.html`, `admin.html` and the unsubscribe page all use the same files.
+`index.html`, `privacy.html`, `terms.html` and the unsubscribe page use the same stylesheet and the same panel.
 
-## Paper and ink
+## Keys
 
-Each weekday has a paper (`--d0` … `--d6`, Sunday first), a first ink (`--s0` … `--s6`), a second ink and a second ink
-for solid posters. `[data-day="0…6"]` picks them. The page takes today's colours; a story, and every poster in the
-list, takes the colours of **its own** date.
+| Class | What it is | Where |
+| --- | --- | --- |
+| `.lb` | round button of the lift, lit when you are on that floor | the panel |
+| `.key` | cap in a steel frame; `.ivory` and `.black` for the second choice, `.mini`, `.big`, `.sq`, `.wide` for size | everywhere |
+| `.row` | long ivory plate with a painted arrow, for lists | songs, doors, results, the directory |
+| `.open` | the key of a sign: the whole sign answers a press, and this key is the one that goes down | stories |
+| `.link` | a word inside a sentence, always underlined | running text only |
 
-| Day | Paper | First ink | Contrast |
-| --- | --- | --- | --- |
-| Sunday | `#86B7AE` | `#0B1A20` | 7.9 |
-| Monday | `#E7A08E` | `#1E0A12` | 8.9 |
-| Tuesday | `#BFD0DC` | `#0E1630` | 11.3 |
-| Wednesday | `#EA8C52` | `#1C0A07` | 7.6 |
-| Thursday | `#143C34` | `#CFE6CF` | 9.2 |
-| Friday | `#CDBD45` | `#1A1206` | 9.7 |
-| Saturday | `#5A0F1E` | `#F2C4B0` | 8.7 |
+- A pressed key moves down 1.5 px within 90 ms. A chosen key (`aria-pressed`, `aria-selected`) stays down and is lit.
+- A colour never stands for a meaning on its own: the word is always there.
+- Keys are at least 44 px in both directions, most are 50 to 78.
+- One big action per sign. Saving, sharing and the rest are ivory and smaller.
+- Keys take the paint of the floor they belong to (`data-floor` on the nearest parent): a green key leads to bands.
 
-The second ink has at least 4.5 on its paper. Use only the variables `--paper`, `--ink` and `--ink2` in rules;
-never write a colour into a component. `.solid` prints a poster the other way round (ink edge to edge).
-The Theme Manager can replace the paper of the day for pages without a date: see [THEMES.md](THEMES.md).
+`node tests/floors.test.mjs` reads the markup and fails when something can be pressed that is not one of these, or has
+no name.
 
-## Lettering
+## Always in reach
 
-`assets/thorns.js` holds a skeleton for every letter. `Thorns.make(name, options)` builds a logo, `Thorns.paths(logo, g)`
-draws it at the growth *g*: 0 is a plain word, 1 is a logo nobody can read. The same name always grows the same logo.
-`data-kind` picks one of six species from the genre: black, death, thrash, core, doom, heavy.
+- **Phone:** the panel is a steel strip at the bottom: News, Bands, Radio, Charts, Menu. Nothing may lie over it: sheets
+  end above it (`z-index` 20 is the highest on the page, except messages).
+- **Laptop, from 1000 px:** the same panel stands at the left and also carries search, sign in and "Send a demo".
+- **Menu** opens the directory: every place of the site as a row, sorted by floor, and the light switch.
+- Search and sign in are at the top of every page. A story starts with a Back key and ends with one.
+- The plate under the photograph always says the floor and what you are looking at.
 
-- **The logos are drawn by our engine from the letters of the name. They are not the bands' own logos**, and no page
-  may claim otherwise. A band's real mark is never copied or imitated.
-- Every logo keeps its name as real text for screen readers and search engines (`<span class="name">`), and the name
-  is what shows without JavaScript or for scripts the engine has no letters for (Japanese, for example).
-- "How hard should the logos be to read?" is saved in `localStorage` as `ug_level` (0–11, starts at 6; at 1 when the
-  device asks for more contrast). Holding a logo, or pointing at it, bends its thorns back until the name can be read.
-- Words that stand on thorns carry `data-t="<same text>"`: `::before` prints them once more with a rim of paper, the way
-  a printer traps ink.
+## Lamps
+
+Every floor has two photographs: lamps off (small, comes first) and lamps on. When the second one has arrived the lamps
+flicker on, so a slow connection looks like a garage at night. **Turn the lights off** in the directory keeps them off
+and turns the signs dark; the choice is kept in `localStorage` as `ug_lights`. The lamps flash at most twice.
+
+The photographs are composed for the hall they hang in, so that the whole word and the arrow are always in view and the
+first story still begins on the first screen. For phones the ceiling is at the top (all that a page deeper in the floor
+shows, `data-size="low"`), and the part below it is 65 % as high as the screen is wide. The wide one, from 680 px,
+shows its middle band: 30 % of its width on a laptop, a little more on a tablet.
+
+## Type
+
+"Stick No Bills" (stencil) is what is painted on a wall or a door: floors, days, names, page titles. "Overpass", made
+after road signs, is everything that has to be read. Headlines of stories are always Overpass: easy first.
+Running text is 20 px on a phone, nothing is smaller than 13 px, and only labels are under 15.
 
 ## Motion
 
 | Moment | What happens | Time |
 | --- | --- | --- |
-| First visit | the logo grows with the real progress of loading, then splits in two spiked halves | ends when the stories are there; a tap or key skips it |
-| Page change | two halves of the next paper run into each other | 240 ms |
-| A logo comes into view | it grows once | about 1 s |
-| A song plays | thorns of that band pulse, the rope of the strip burns down | while playing |
-| Pressing | `scale(.94–.97)` | 140 ms |
+| First visit | the shaft passes behind the gate while the site really loads (metres on the display), the first floor comes up, the gate folds away, the lamps go on | about 1.8 s after the stories are there; a press skips it |
+| Next visit in the same tab | only the gate opens | 0.4 s |
+| Another floor | the page leaves, a slab with the number of the floor passes, the new page comes; down to deeper floors, up to higher ones | 210 + 280 ms |
+| Another page on the same floor | the same, sideways | 170 + 210 ms |
+| Back and forward of the browser | nothing, the page is simply there, at the same spot | 0 |
+| A lift button | a tick of 9 ms on phones that can | |
+| A song plays | lamps on the machine and in the song's row | while playing |
 
-With `prefers-reduced-motion` nothing travels: the site opens at once and pages change without the halves.
-Only `transform` and `opacity` are animated; logos and photos are canvases that are let go when they are far away.
-`assets/stage.js` watches the pace: on a phone that stays under 25 frames a second, logos are printed at once instead of
-growing (`Stage.slow`).
+Only `transform` and `opacity` move. With `prefers-reduced-motion` there is no gate, no ride and no flicker.
 
 ## Rules
 
-1. One axis. Text is centred; only running text, forms and the admin panel read from the left.
-2. Nothing gets a box, shadow, gradient or radius. If something needs separating, use paper, space or a barbed line.
-3. Two inks per paper. No third colour, not for errors either: say it in words.
-4. Type never goes below 16 px, and running text stays under about 65 characters per line.
-5. Anything to tap is at least 44 px high.
-6. What the keyboard reaches must stay clear of the strip (`scroll-padding` in `bill.css`).
-7. New text is English, in whole sentences, without exclamation marks.
-8. After changing a CSS or JS file, raise its `?v=` in the pages that load it.
+1. If it can be pressed, it is a key with a name. If it is flat, it cannot be pressed.
+2. One colour per floor. Use `--c`, `--k` and their relatives; never write a colour into a component.
+3. Words on a wall or a key have at least 4.5:1, words on a sign 7:1, with the lamps on and off.
+4. New places get a row in the directory. The panel keeps five buttons.
+5. A story has one big key.
+6. What the keyboard reaches must stay clear of the panel (`scroll-padding`).
+7. New text is English, in whole sentences, without exclamation marks. Numbers are written as figures.
+8. After changing a CSS or JS file, raise its `?v=` in the pages that load it; after changing a photograph, raise `REV`
+   in `assets/lift.js` and the `?v=` in the legal pages.
 
 ## Checks
 
-- `node tests/thorns.test.mjs`: every letter can be drawn, growth 0 is plain, the same name gives the same logo, the
-  outline stays inside its limits.
-- `node .github/scripts/themes-check.mjs <url>`: opening (its logo is never cut off), posters, every page, names of controls, keyboard, Back,
-  readability control and Theme Manager colours, on a desktop, a phone and a phone with less motion.
-- Look at all seven papers before a release: the paper follows the visitor's clock, so set the date of the test browser.
+- `node tests/floors.test.mjs`, `themes.test.mjs`, `branding.test.mjs`: keys, colours, files.
+- `node .github/scripts/themes-check.mjs <url>`: opening, lamps, every page, size and name of every key, the five
+  buttons, the directory, keyboard, Back, light switch and Theme Manager colours, on a desktop, a phone and a phone with
+  less motion.

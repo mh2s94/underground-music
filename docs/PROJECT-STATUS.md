@@ -23,7 +23,7 @@ Last audit: **2026-11-19**, against `main` @ `82afca0` (Final Audit). Update thi
 | VPS AI auto-publisher (`POST /api/ai-publish`, `ai_ingestion`, tests/docs) | VERIFIED live 2026-11-26 | publishes to the site and Facebook with no human review; every story must first pass a machine gate (`guard.py`) on the VPS. Cron `15 */3 * * *` runs `worker.py 1`. See the 2026-11-26 entry |
 | RSS news publisher | LIVE (running on schedule since 2026-11-2x) | short English RSS briefs, no AI, max 3/run and 10/day; SQL and secrets are in place. It had been drafting nothing — its summary/age gates were relaxed on 2026-11-25 (see the entry at the end of this file); the first qualifying run is still to be observed |
 | Visitor accounts (sign up, sign in, reset) | IMPLEMENTED, NOT VERIFIED in this audit | Supabase dashboard settings not visible from repo |
-| New look "The Bill" for the site, legal pages, unsubscribe page and admin panel | IMPLEMENTED on branch `redesign/the-bill`, NOT VERIFIED on production | see the 2026-12-28 entry and [DESIGN.md](DESIGN.md) |
+| New look "Five Floors Down" for the site, legal pages, unsubscribe page and admin panel | IMPLEMENTED on branch `redesign/five-floors`, NOT VERIFIED on production | see the 2026-12-29 entry and [DESIGN.md](DESIGN.md) |
 | Comments, saved articles, demos (+ rate limits) | IMPLEMENTED, NOT VERIFIED | |
 | Account self-deletion | IMPLEMENTED, NOT VERIFIED | |
 | Music upload ≤ 25 MB (Supabase Storage) | IMPLEMENTED, NOT VERIFIED in this audit | |
@@ -50,7 +50,7 @@ Last audit: **2026-11-19**, against `main` @ `82afca0` (Final Audit). Update thi
 | Phone: genre filters on Articles and Music as one sideways-scrolling row (all themes, incl. the default) | IMPLEMENTED | owner request 2026-11-19 (30+ genre buttons filled the screen); 26 genres → one 46 px row, no page overflow |
 | supabase-js pinned to 2.119.0 with SRI (`index.html`, `admin.html`) | IMPLEMENTED (this PR) | same file that `@2` served on 2026-11-19; hash checked in CI (`tests/supabase-js-pin.test.mjs`) and in a browser on the preview |
 | Production smoke test every 6 h (`smoke-production.yml`, read-only) | IMPLEMENTED (this PR) | first scheduled run after merge |
-| Hero drummer video (Kling AI clip supplied by the owner) | REMOVED from the site 2026-12-28 | The Bill has no hero; the file stays in the git history |
+| Hero drummer video (Kling AI clip supplied by the owner) | REMOVED from the site 2026-12-28 | the new look does not use it; the file stays in the git history |
 | Telegram bot: information-only radar digest 3x a day | VERIFIED live 2026-11-18 (owner screenshot); draft/publish buttons removed in PR #58 | SQL, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` set by owner |
 | Footer "Where our readers are" (style B strip, `/api/readers`) | VERIFIED | live on music.mikasa.me (owner screenshot 2026-11-17) |
 | Google Search Console | VERIFIED (ownership) / PENDING (indexing) | |
@@ -355,3 +355,22 @@ production**; it waits for the owner's ACC.
   the SRI download, which needs the network and runs in CI.
 - **Not yet proven:** real covers and photos in the engraving, speed on a real phone, the panel with the production
   database.
+
+## 2026-12-29 · New look: Five Floors Down
+The owner opened the preview of The Bill on his phone and could not tell where to press. He asked for a different
+version. This one starts from that remark: whatever can be pressed is a key that stands out and carries its name, and
+five named buttons are always in reach. The idea and the rules are in [DESIGN.md](DESIGN.md). Everything below is
+**IMPLEMENTED, NOT VERIFIED on production**; it waits for the owner's ACC. The Bill stays on its own branch.
+
+- **Replaced:** `bill.*`, `thorns.js`, `stage.js`, the Grenze typefaces, `admin.css`, icons and share picture.
+  **New:** `floors.css`, `floors.js`, `lift.js`, `assets/floors/` (photographs), Overpass and Stick No Bills.
+- **Kept:** every feature and every request to Supabase and to `/api/*`, all addresses, the inline scripts byte for
+  byte (so the CSP hashes), `_headers`, `window.UG`. The admin panel's script is untouched.
+- **New for visitors:** a directory with every place of the site, letters A to Z for the bands, a Save key on the first
+  story of each day, `/#/saved`, a light switch (kept in `localStorage` as `ug_lights`).
+- **Gone with the old look:** the slider for the logos (`ug_level`), the drawn logos, a colour for every weekday.
+- **No SQL.** The theme id in the database stays `monochrome-modular`.
+- **Tested against a stand-in server** (no production data was read or written by the tests): the whole public site, the
+  admin panel at phone and desktop size, the design in a real browser, eleven screen widths, letters at 140 %, the
+  keyboard, and all unit tests except the SRI download, which needs the network and runs in CI.
+- **Not yet proven:** real covers and photos in the signs, speed on a real phone, the panel with the production database.

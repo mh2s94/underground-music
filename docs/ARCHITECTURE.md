@@ -1,6 +1,6 @@
 # Architecture and data flow
 
-Audited against the code on `main` on 2026-11-17; the frontend part was rewritten on 2026-12-28 for The Bill. Status labels are defined in [PROJECT-STATUS.md](PROJECT-STATUS.md#status-labels).
+Audited against the code on `main` on 2026-11-17; the frontend part was rewritten on 2026-12-29 for Five Floors Down. Status labels are defined in [PROJECT-STATUS.md](PROJECT-STATUS.md#status-labels).
 
 ## 1. The big picture
 
@@ -17,7 +17,7 @@ UNDERGROUND is a **static site with serverless functions**:
 ```mermaid
 flowchart LR
   subgraph Browser
-    SITE["index.html + assets/bill.js<br/>public site (SPA)"]
+    SITE["index.html + assets/floors.js<br/>public site (SPA)"]
     ADMIN["admin.html<br/>admin panel (inline script)"]
   end
   subgraph Cloudflare["Cloudflare Pages: music.mikasa.me"]
@@ -54,31 +54,31 @@ flowchart LR
 
 ## 2. Frontend
 
-### Public site: `index.html` + `assets/bill.js`
-`bill.js` is one IIFE (about 1,700 lines) that runs the whole site as a single-page app. It draws nothing itself: logos, photos and motion are in `assets/stage.js`, the lettering engine in `assets/thorns.js`. The design is described in [DESIGN.md](DESIGN.md).
+### Public site: `index.html` + `assets/floors.js`
+`floors.js` is one IIFE (about 1,500 lines) that runs the whole site as a single-page app. The building itself (lamps, the ride between floors, the opening, the light switch) is in `assets/lift.js`, which knows nothing about stories, songs or accounts. The design is described in [DESIGN.md](DESIGN.md).
 
 | Area | How it works |
 | --- | --- |
-| Config | Top of `bill.js`: `SUPABASE_URL` and the **publishable** key (safe to be public; RLS protects data). `TURNSTILE_SITE_KEY` (empty = captcha off) stands with the account forms. |
-| Views | `home`, `search`, `bands`, `band`, `article`, `music`, `charts`, `about`, `account`, `lost` (`<section id="view-…">` in `index.html`). Old addresses such as `/#/articles` open the matching new page. |
+| Config | Top of `floors.js`: `SUPABASE_URL` and the **publishable** key (safe to be public; RLS protects data). `TURNSTILE_SITE_KEY` (empty = captcha off) stands with the account forms. |
+| Views | `home`, `search`, `bands`, `band`, `article`, `music`, `charts`, `about`, `account`, `lost` (`<section id="view-…">` in `index.html`). Old addresses such as `/#/articles` open the matching page; `/#/saved` opens the account at the saved stories, `/#/menu` opens the directory. |
 | Routing | Views live in the hash (`/#/music`). Articles have real paths `/a/<slug>`, band pages `/band/<slug>`. `go()` uses `history.pushState`; `route()` handles back/forward. Old `/#/a/<slug>` links are rewritten to `/a/<slug>`. |
 | Articles | Fetched from `articles` where `status = 'published'`, columns in `ACOLS`. Markdown is rendered by the small built-in `md()` after HTML escaping (no external Markdown library). A line that is only a YouTube URL becomes a `youtube-nocookie` embed. |
-| Daily bills | Stories are grouped by the visitor's local date (`billsHtml`). Newest 60 first, "Older bills" loads more; the archive reads every published story in steps of 1,000 without the full text. |
-| Scene radar ("Elsewhere") | Reads `GET /api/news`; shown on the front page between two bills. |
-| Music | `tracks` (published) + the song in the bottom strip, whose rope is the seek bar + the full-screen page of the song. |
+| Days | Stories are grouped by the visitor's local date (`daysHtml`). Newest 60 first, "Older stories" loads more; the archive reads every published story in steps of 1,000 without the full text. |
+| Scene radar ("Elsewhere") | Reads `GET /api/news`; shown on the front page between two days. |
+| Music | `tracks` (published) + the song right above the lift panel, with a thin seek bar + the sheet of the song. |
 | Charts | Community charts via RPC `ug_chart_tracks` / `ug_chart_bands`; global charts via `GET /api/charts`; previews via `/api/preview`. |
 | Accounts | Sign in, sign up, reset, profile, saved articles, comments, demos, rating, account deletion. |
 | Search | `/` or Ctrl+K opens `/search`: stories (server `ilike` query and the loaded index), bands, tracks, genres, videos. `?q=` fills the field. |
 | Newsletter | Footer and article forms call RPC `ug_subscribe`. |
-| Motion | `assets/stage.js`; the opening is a Theatre.js sequence (`assets/vendor/theatre-core.js`, loaded late, optional). Times and rules: [DESIGN.md](DESIGN.md#motion). Off with `prefers-reduced-motion`. |
+| Motion | `assets/lift.js`; the opening is a Theatre.js sequence (`assets/vendor/theatre-core.js`, loaded late, optional). Times and rules: [DESIGN.md](DESIGN.md#motion). Off with `prefers-reduced-motion`. |
 | Theme contract | `window.UG` (frozen read-only copies of articles, tracks, user name, player state, plus actions `go`, `openArticle`, `playTrack`, `togglePlay`, `next`, `prev`, `openSearch`, `closeSearch`) and events `ug:data`, `ug:view`, `ug:user`, `ug:player`, `ug:ready`, `ug:theme`. See [THEMES.md](THEMES.md#theme-contract-windowug). |
 | Shared UI | `assets/ui.js` exposes `window.UI` (`esc`, `toast`). `assets/genres.js` exposes `window.UG_GENRES`. |
 
 Theme engine: schema and sanitizer in `assets/theme/schema.js`, browser runtime `window.UGTheme` in `assets/theme/runtime.js`, colours as `--ug-bg`, `--ug-ink`, `--ug-accent`, `data-ug-region` markers in `index.html`. Full description: [THEMES.md](THEMES.md).
 
-CSS: `assets/bill.css` (the whole public site, `privacy.html`, `terms.html` and the unsubscribe page), `assets/admin.css` (the panel, on top of `bill.css`). Fonts: `assets/fonts/`, served from the site; nothing is loaded from Google Fonts any more.
+CSS: `assets/floors.css` (the whole public site, `privacy.html`, `terms.html` and the unsubscribe page), `assets/admin.css` (the panel, on its own). Fonts: `assets/fonts/`, served from the site; nothing is loaded from Google Fonts any more.
 
-Cache busting: asset links carry `?v=` (for example `bill.js?v=b1`). **Raise the `?v=` value in every page that loads a CSS or JS file whenever you change it**, or phones keep the old file.
+Cache busting: asset links carry `?v=` (for example `floors.js?v=f1`). **Raise the `?v=` value in every page that loads a CSS or JS file whenever you change it**, or phones keep the old file.
 
 ### Admin panel: `admin.html`
 One HTML file with an inline `<script>` (about 1,600 lines). Tabs: **Articles** (AI generator, article form, Scene radar with batch drafts, article list, draft banner with Publish all, Demo inbox), **Music** (upload with auto-fill, track list, Find missing covers), **Settings** (Security check, Clean up data, newsletter subscribers and sender). See [SECURITY.md](SECURITY.md#admin-panel-protection) for how the page is protected.
@@ -132,7 +132,7 @@ The database layer is the one that matters. The other two give good error messag
 | --- | --- | --- | --- | --- |
 | `/a/<slug>` (`functions/a/[slug].js`) | GET | public | Serves `index.html` with the article's title, description, image, NewsArticle (+ Review) JSON-LD injected with HTMLRewriter | IMPLEMENTED, NOT VERIFIED (Google indexing still pending) |
 | `/band/<slug>` (`functions/band/[slug].js`) | GET | public | Same for band pages | IMPLEMENTED, NOT VERIFIED |
-| every page (`functions/_middleware.js`) | GET | public | Reads the active theme (`ug_active_theme`, 30 s edge cache, 2 s timeout, last valid theme on failure), writes `data-theme`, token CSS and fonts into the HTML, sets security headers. Any failure → The Bill in the colours of the day. Skips `/assets/*` (`_routes.json`), `/api/*`, `admin.html` (headers only). Turns the SPA fallback for an unknown path (status 200 + `index.html`) into a real **404**, still themed | VERIFIED (PR #49, #50) |
+| every page (`functions/_middleware.js`) | GET | public | Reads the active theme (`ug_active_theme`, 30 s edge cache, 2 s timeout, last valid theme on failure), writes `data-theme`, token CSS and fonts into the HTML, sets security headers. Any failure → the colours of the stylesheet. Skips `/assets/*` (`_routes.json`), `/api/*`, `admin.html` (headers only). Turns the SPA fallback for an unknown path (status 200 + `index.html`) into a real **404**, still themed | VERIFIED (PR #49, #50) |
 | `/api/theme/refresh` | POST | admin + aal2 | Clears the cached active theme after Apply / Restore / Reset | VERIFIED (PR #49, #50) |
 | `/sitemap.xml` | GET | public | Home, legal pages, published articles, band pages | IMPLEMENTED, NOT VERIFIED |
 | `/unsubscribe?t=` | GET, POST | public | Calls `ug_unsubscribe(token)`; POST supports one-click unsubscribe | IMPLEMENTED, NOT VERIFIED |
