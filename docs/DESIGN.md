@@ -85,6 +85,8 @@ draws it at the growth *g*: 0 is a plain word, 1 is a logo nobody can read. The 
 
 With `prefers-reduced-motion` nothing travels: the site opens at once and pages change without the halves.
 Only `transform` and `opacity` are animated; logos and photos are canvases that are let go when they are far away.
+`assets/stage.js` watches the pace: on a phone that stays under 25 frames a second, logos are printed at once instead of
+growing (`Stage.slow`).
 
 ## Rules
 

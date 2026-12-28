@@ -12,15 +12,19 @@
   const T = window.Thorns, doc = document, root = doc.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   if (!root.dataset.day) root.dataset.day = new Date().getDay(); // pages without the theme runtime (privacy, terms, unsubscribe)
-  const ratio = () => Math.min(window.devicePixelRatio || 1, 2.5);
+  let slow = false; // a phone that cannot keep up: see tick()
+  const ratio = () => Math.min(window.devicePixelRatio || 1, slow ? 1.75 : 2.5);
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const outExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -9 * t));
   const colours = (el) => { const s = getComputedStyle(el); return { ink: s.getPropertyValue("--ink").trim() || "#111", ink2: s.getPropertyValue("--ink2").trim() || "#111", paper: s.getPropertyValue("--paper").trim() || "#fff" }; };
   const lum = (hex) => { const n = parseInt(hex.slice(1), 16) || 0; return .2126 * (n >> 16 & 255) + .7152 * (n >> 8 & 255) + .0722 * (n & 255); };
 
   // ---- One clock for everything that moves ----------------------------------------------------
-  const moving = new Set(); let raf = 0;
-  const tick = (t) => { raf = 0; for (const m of moving) if (m(t)) moving.delete(m); if (moving.size) raf = requestAnimationFrame(tick); };
+  // It also watches the pace. When most frames of a while come later than 25 a second, the logos that
+  // follow are printed at once and a little coarser instead of growing, and scrolling stays light.
+  const moving = new Set(); let raf = 0, before = 0, frames = 0, late = 0;
+  const pace = (t) => { const d = t - before; before = t; if (slow || !opened || d <= 0 || d > 500) return; frames++; if (d > 40) late++; if (frames >= 30) { slow = late > 18; frames = late = 0; } };
+  const tick = (t) => { raf = 0; pace(t); for (const m of moving) if (m(t)) moving.delete(m); if (moving.size) raf = requestAnimationFrame(tick); else before = 0; };
   const run = (fn) => { moving.add(fn); if (!raf) raf = requestAnimationFrame(tick); };
 
   // ---- The level --------------------------------------------------------------------------------
@@ -103,7 +107,7 @@
     while (growing < 3 && waiting.length) {
       const l = waiting.shift(); if (!l.near) continue;
       growing++; setTimeout(() => { growing--; next(); }, 260);
-      l.to(l.rest, 950);
+      l.to(l.rest, slow ? 0 : 950);
     }
   }
 
@@ -353,6 +357,6 @@
   let lastW = innerWidth, rs = 0;
   addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rs); rs = setTimeout(() => { for (const o of all.values()) if (o instanceof Logo && o.el.dataset.wide) { o.shape(); } redraw(); }, 120); });
 
-  window.Stage = Object.freeze({ mount, redraw, bend, score, beat, rope, control, turn, claws, progress, open, colours, setLevel, calm: () => calm.matches, get level() { return level; }, get opened() { return opened; } });
+  window.Stage = Object.freeze({ mount, redraw, bend, score, beat, rope, control, turn, claws, progress, open, colours, setLevel, calm: () => calm.matches, get level() { return level; }, get opened() { return opened; }, get slow() { return slow; } });
   begin();
 })();
