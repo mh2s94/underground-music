@@ -5,3 +5,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Renders of the 3D scenes (ops/brand/make.sh makes them again)
+ops/brand/work/
