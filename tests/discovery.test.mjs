@@ -11,7 +11,7 @@ const part = (source, from, to) => {
 };
 
 test("article reader adds four newest related published stories, excluding the current story", async () => {
-  const source = await read("assets/bill.js");
+  const source = await read("assets/floors.js");
   const block = part(source, "async function getRelatedStories(article)", "async function loadAffiliatePicks()");
   for (const marker of [
     'db.from("articles").select(ACOLS)',
@@ -19,24 +19,24 @@ test("article reader adds four newest related published stories, excluding the c
     '.neq("id", article.id)',
     '.order("published_at", { ascending: false })',
     ".slice(0, 4)",
-    'class="related-stories"'
+    'class="related-stories'
   ]) assert.ok(block.includes(marker), marker);
   assert.ok(source.includes("relatedStoriesHtml(related)"));
 });
 
 test("the archive searches title, band, genre, excerpt, album and tags, with combinable VIDEO, kind and genre filters", async () => {
-  const source = await read("assets/bill.js");
-  const index = part(source, "let searchIndex = null", "// ---- Today: one poster per day");
+  const source = await read("assets/floors.js");
+  const index = part(source, "let searchIndex = null", "// ---- News: every day is a stretch of wall");
   assert.ok(index.includes('db.from("articles").select(cols).eq("status", "published")'));
   assert.match(index, /\.limit\(1000\)/);
   assert.match(index, /\.lt\("published_at", before\)/, "an archive of more than 1000 stories is read in steps");
-  const block = part(source, "// ---- The archive: every story by date, and the search", "// ---- Every band: the wall");
-  for (const marker of ["[a.title, a.band_name, a.genre, a.excerpt, a.album_name, tags]", "pageSearchVideoOnly", "pageSearchGenre", "pageSearchKind", "hasVideo(a)", "data-search-filter", "bandUrl(n)"])
+  const block = part(source, "// ---- The archive: every story by date, and the search", "// ---- Bands: one door for each");
+  for (const marker of ["[a.title, a.band_name, a.genre, a.excerpt, a.album_name, tags]", "pageSearchVideoOnly", "pageSearchGenre", "pageSearchKind", "hasVideo(a)", "data-search-filter", "doorHtml(n)", "bandUrl(q)"])
     assert.ok(block.includes(marker), marker);
 });
 
 test("band profile is sourced only from published public.articles SELECTs", async () => {
-  const source = await read("assets/bill.js");
+  const source = await read("assets/floors.js");
   const block = part(source, "async function renderBand(slug)", "// ---- One story");
   assert.ok(block.includes("loadSearchIndex()"), "the band page reads the published archive");
   assert.ok(block.includes("Stories &amp; videos"));
@@ -51,10 +51,10 @@ test("band profile is sourced only from published public.articles SELECTs", asyn
 });
 
 test("search, band, story and hash addresses all lead to their view; anything else to the lost page", async () => {
-  const [html, source, route] = await Promise.all([read("index.html"), read("assets/bill.js"), read("functions/band/[slug].js")]);
+  const [html, source, route] = await Promise.all([read("index.html"), read("assets/floors.js"), read("functions/band/[slug].js")]);
   for (const v of ["home", "search", "bands", "band", "article", "music", "charts", "about", "account", "lost"]) assert.match(html, new RegExp(`id="view-${v}" data-view="${v}"`), v);
   // Run the real router with a stand-in for the browser's address.
-  const code = part(source, "const PLACES = {", "const TITLES = {") + part(source, "const safeDecode = ", "let routeRun = 0") + part(source, "function whereTo() {", "function setPaper(day)");
+  const code = part(source, "const PLACES = {", "const TITLES = {") + part(source, "const safeDecode = ", "let routeRun = 0") + part(source, "function whereTo() {", "function barColour()");
   const at = (address) => {
     const u = new URL(address, "https://x.test"), location = { pathname: u.pathname, search: u.search, hash: u.hash };
     const history = { state: null, replaceState: (s, t, to) => { const n = new URL(to, "https://x.test"); Object.assign(location, { pathname: n.pathname, search: n.search, hash: n.hash }); } };
@@ -70,20 +70,20 @@ test("search, band, story and hash addresses all lead to their view; anything el
 });
 
 test("an empty search says what was not found and offers the band page", async () => {
-  const source = await read("assets/bill.js");
+  const source = await read("assets/floors.js");
   assert.match(source, /No story mentions “\$\{txt\(q\)\}”\./);
   assert.match(source, /Open the page of \$\{txt\(q\)\}/);
 });
 
 test("VIDEO detection falls back to a YouTube URL inside content when youtube_video_id is null", async () => {
-  const source = await read("assets/bill.js");
+  const source = await read("assets/floors.js");
   // Pull the real YT_LINE / ytId / videoIdOf declarations straight from the source (skip unrelated
   // lines such as the browser-only `window.supabase` client setup).
   const decl = (re) => (source.match(re) || [""])[0];
   const ytLine = decl(/const YT_LINE = .*?;\n/);
   const ytId = decl(/const ytId = .*?;\n/);
   const videoIdOfDecl = decl(/const videoIdOf = .*?;\n/);
-  assert.ok(ytLine && ytId && videoIdOfDecl, "video helpers are present in bill.js");
+  assert.ok(ytLine && ytId && videoIdOfDecl, "video helpers are present in floors.js");
   const { videoIdOf } = new Function(ytLine + ytId + videoIdOfDecl + "\nreturn { videoIdOf };")();
 
   // null column, YouTube URL on its own line inside content -> detected.
@@ -102,11 +102,11 @@ test("VIDEO detection falls back to a YouTube URL inside content when youtube_vi
 });
 
 test("a story by one band shows that band; a story by several takes names from its own tags, only when they stand in the headline", async () => {
-  const source = await read("assets/bill.js");
-  const code = part(source, "const tidy = ", "const ytId = ") + part(source, "const NOT_A_NAME = ", "const kindFor = ");
+  const source = await read("assets/floors.js");
+  const code = part(source, "const tidy = ", "const ytId = ") + part(source, "const NOT_A_NAME = ", "const photoOf = ");
   const namesOf = new Function("esc", "UGG", code + "\nreturn namesOf;")((s) => s, { canonical: (g) => (/metal|core$/i.test(g) ? g : ""), groupOf: () => "" });
   assert.deepEqual(namesOf({ band_name: "Manntra", title: "Manntra Unleashes Iron Storm Video", tags: ["Manntra"] }), ["Manntra"]);
-  assert.deepEqual(namesOf({ band_name: "Various", title: "Thrown and Heavensgate Ignite Manchester", tags: ["heavensgate", "live review", "thrown", "metalcore"] }), ["thrown", "heavensgate"]);
+  assert.deepEqual(namesOf({ band_name: "Various", title: "Thrown and Heavensgate Ignite Manchester", tags: ["heavensgate", "live review", "thrown", "metalcore"] }), ["Thrown", "Heavensgate"], "spelled as in the headline, not as in the tag");
   assert.deepEqual(namesOf({ band_name: "Various", title: "Ten Albums You Missed This Year", tags: ["Converge", "album", "underground"] }), [], "a name that is not in the headline is never invented");
   assert.deepEqual(namesOf({ band_name: "", title: "A Quiet Year", tags: null }), []);
 });

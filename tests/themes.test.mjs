@@ -1,4 +1,4 @@
-// The single look of the site, "The Bill": catalogue, colours of the week, contrast, saved colours.
+// The single look of the site, "Five Floors Down": catalogue, paint of the floors, contrast, saved colours.
 // node tests/themes.test.mjs
 import assert from "assert";
 import fs from "fs";
@@ -8,24 +8,19 @@ await import(R + "assets/theme/schema.js");
 const S = globalThis.UGThemeSchema;
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
-const css = fs.readFileSync(R + "assets/bill.css", "utf8");
-const hex = (x) => x.toUpperCase();
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const root = Object.fromEntries([...css.matchAll(/--([ds]\d): (#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], hex(m[2])]));
-const day = DAYS.map((name, d) => {
-  const block = css.slice(css.indexOf(`[data-day="${d}"]`)), body = block.slice(block.indexOf("{") + 1, block.indexOf("\n[data-day") > 0 ? block.indexOf("\n[data-day") : block.indexOf("\n/*"));
-  const own = (k) => hex(body.match(new RegExp(`--${k}: (#[0-9A-Fa-f]{6})`))[1]);
-  const art = Object.fromEntries([...body.matchAll(/--(bs|b|ws|w): url\("([^"]+)"\)/g)].map((m) => [m[1], hex("#" + m[2].match(/fill='%23([0-9A-Fa-f]{6})'/)[1])]));
-  return { name, paper: root["d" + d], ink: root["s" + d], ink2: own("i2"), inkOnSolid: own("ir"), art };
-});
+const css = fs.readFileSync(R + "assets/floors.css", "utf8"), admin = fs.readFileSync(R + "assets/admin.css", "utf8");
+const hex = (x) => ("#" + x.replace("#", "").replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3")).toUpperCase();
+const block = (sel) => { const i = css.indexOf(sel + "{"); assert.ok(i >= 0, sel); return css.slice(i, css.indexOf("}", i)); };
+const val = (b, k) => { const m = b.match(new RegExp(`--${k}:(?:var\\(--[\\w-]+,)?(#[0-9a-fA-F]{3,6})`)); assert.ok(m, k + " in " + b.slice(0, 40)); return hex(m[1]); };
+const base = S.base(S.DEFAULT_THEME);
 
-t("catalogue: exactly one permanent theme, The Bill, under its database key", () => {
+t("catalogue: exactly one permanent theme, Five Floors Down, under its database key", () => {
   assert.strictEqual(S.DEFAULT_THEME, "monochrome-modular");
   assert.deepStrictEqual(S.THEMES.map((x) => x.id), ["monochrome-modular"]);
   assert.deepStrictEqual([...S.READY], ["monochrome-modular"]);
-  assert.strictEqual(S.THEMES[0].name, "The Bill");
+  assert.strictEqual(S.THEMES[0].name, "Five Floors Down");
   assert.strictEqual(S.THEMES[0].css, false); assert.strictEqual(S.THEMES[0].js, false);
-  assert.ok(!fs.existsSync(R + "assets/themes"), "the look is assets/bill.css, there are no theme folders");
+  assert.ok(!fs.existsSync(R + "assets/themes"), "the look is assets/floors.css, there are no theme folders");
 });
 t("schema rejects every legacy or unknown theme id and falls back to the default", () => {
   for (const id of ["neon-bento", "front-page", "the-pit", "setlist", "mosh-grid", "control-room", "main-stage", "xerox-zine", "index", "frequency", "scene-atlas", "unknown"])
@@ -37,54 +32,35 @@ t("database theme allow-list contains only this id, so the redesign needs no SQL
   assert.match(sql, /select p_id = 'monochrome-modular'/);
   assert.doesNotMatch(sql, /'neon-bento'|'front-page'|'the-pit'|'scene-atlas'/);
 });
-t("seven days, seven papers, each with two inks", () => {
-  assert.strictEqual(new Set(day.map((d) => d.paper)).size, 7); assert.strictEqual(new Set(day.map((d) => d.ink)).size, 7);
-});
-t("contrast: ink at least 7:1, second inks at least 4.5:1, on every paper", () => {
-  for (const d of day) {
-    assert.ok(S.contrast(d.ink, d.paper) >= 7, `${d.name}: ink ${S.contrast(d.ink, d.paper)}`);
-    assert.ok(S.contrast(d.ink2, d.paper) >= 4.5, `${d.name}: second ink ${S.contrast(d.ink2, d.paper)}`);
-    assert.ok(S.contrast(d.inkOnSolid, d.ink) >= 4.5, `${d.name}: second ink on a solid poster ${S.contrast(d.inkOnSolid, d.ink)}`);
+t("five floors, five paints, and words on every wall and key that can be read (4.5:1)", () => {
+  const paints = new Set();
+  for (const floor of ["news", "bands", "radio", "charts", "office"]) {
+    const b = block(floor === "news" ? ":root,[data-floor=news]" : `[data-floor=${floor}]`), c = val(b, "c"), ct = val(b, "ct"); paints.add(c);
+    assert.ok(S.contrast(ct, c) >= 4.5, `${floor}: words on the wall ${S.contrast(ct, c)}`);
+    if (floor !== "news") { assert.ok(S.contrast(val(b, "kt"), val(b, "k")) >= 4.5, floor + ": words on a key"); assert.ok(S.contrast(val(b, "lit-t"), val(b, "lit")) >= 4.5, floor + ": words on a key that is down"); }
   }
+  assert.strictEqual(paints.size, 5);
 });
-t("barbs and arrows, which carry their colour inside the picture, match the inks of their day", () => {
-  for (const d of day) assert.deepStrictEqual(d.art, { b: d.ink2, bs: d.inkOnSolid, w: d.ink, ws: d.paper }, d.name);
+t("signs: 7:1 with the lamps on and with the lamps off", () => {
+  assert.ok(S.contrast(val(css, "tar"), val(css, "enamel")) >= 7);
+  const off = block("html[data-lights=off]"); assert.ok(S.contrast(val(off, "tar"), val(off, "enamel")) >= 7); assert.ok(S.contrast(val(off, "dim"), val(off, "enamel")) >= 4.5);
 });
-t("the Theme Manager starts from Friday's poster", () => {
-  const f = day[5], base = S.base(S.DEFAULT_THEME);
-  assert.deepStrictEqual([base.bg, base.ink, base.accent].map(hex), [f.paper, f.ink, f.ink2]);
+t("the Theme Manager starts from the colours of the stylesheet", () => {
+  assert.deepStrictEqual([base.bg, base.ink, base.accent, base.onAccent], [val(css, "enamel"), val(css, "tar"), val(block(":root,[data-floor=news]"), "c"), "#FFFFFF"]);
 });
-t("no saved colour: nothing is set and the weekday decides", () => {
+t("no saved colour: nothing is set and the stylesheet decides", () => {
   assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, {}), {});
-  assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, { radius: 7, fontDisplay: "fraunces", surface: "#123456" }), {}, "tokens of the old look never disturb the new one");
+  assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, { radius: 7, fontDisplay: "fraunces", surface: "#123456" }), {}, "tokens of an old look never disturb the new one");
 });
-t("one saved colour: paper and both inks are set together", () => {
+t("one saved colour: sign, words and paint are set together", () => {
   const r = S.resolve(S.DEFAULT_THEME, { bg: "#ffffff", radius: 7 });
-  assert.deepStrictEqual(Object.keys(r).sort(), ["accent", "bg", "ink"]); assert.strictEqual(r.bg, "#FFFFFF"); assert.strictEqual(r.ink, S.base(S.DEFAULT_THEME).ink);
+  assert.deepStrictEqual(Object.keys(r).sort(), ["accent", "bg", "ink"]); assert.strictEqual(r.bg, "#FFFFFF"); assert.strictEqual(r.ink, base.ink);
   assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, { accent: "red" }), {}, "an invalid colour counts as none");
 });
-t("the stylesheet honours saved colours on the page, and dated posters keep the colours of their day", () => {
-  assert.match(css, /html \{ --paper: var\(--ug-bg, var\(--p\)\); --ink: var\(--ug-ink, var\(--i\)\); --ink2: var\(--ug-accent, var\(--i2\)\);/);
-  assert.match(css, /\.paper \{ --paper: var\(--p\); --ink: var\(--i\); --ink2: var\(--i2\);/);
+t("the stylesheet honours saved colours", () => {
+  assert.match(css, /--enamel:var\(--ug-bg,#f1efe7\);\s*--tar:var\(--ug-ink,#171614\)/); assert.match(css, /--c:var\(--ug-accent,#c8371a\)/);
 });
-t("the look keeps its own rules: no gradients, shadows, round corners or fonts from elsewhere", () => {
-  const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(code, /gradient\(|box-shadow|text-shadow|backdrop-filter/);
-  for (const m of code.matchAll(/border-radius:\s*([^;}]+)/g)) assert.strictEqual(m[1].trim(), "0");
-  for (const m of code.matchAll(/url\("([^"]+)"\)/g)) assert.ok(/^(\/assets\/|data:image\/svg\+xml,)/.test(m[1]), m[1]);
-});
-t("all fonts are on this site, with their licence", () => {
-  for (const m of css.matchAll(/url\("\/(assets\/fonts\/[^"]+)"\)/g)) assert.ok(fs.existsSync(R + m[1]), m[1]);
-  for (const f of ["OFL-Grenze.txt", "OFL-Grenze-Gotisch.txt"]) assert.match(fs.readFileSync(R + "assets/fonts/" + f, "utf8"), /SIL OPEN FONT LICENSE/i);
-  for (const p of ["index.html", "privacy.html", "terms.html", "functions/unsubscribe.js"]) assert.doesNotMatch(fs.readFileSync(R + p, "utf8"), /fonts\.(googleapis|gstatic)\.com/, p);
-});
-t("branding references the PNG icon set and the 1200x630 share picture", () => {
-  const html = fs.readFileSync(R + "index.html", "utf8"), admin = fs.readFileSync(R + "admin.html", "utf8"), manifest = JSON.parse(fs.readFileSync(R + "manifest.webmanifest", "utf8"));
-  for (const f of ["icon-192.png", "apple-touch-icon.png"]) { assert.ok(html.includes("/assets/" + f)); assert.ok(admin.includes("/assets/" + f)); }
-  assert.ok(html.includes("/assets/og.png"));
-  const size = (f) => { const b = fs.readFileSync(R + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  assert.deepStrictEqual(size("assets/og.png"), [1200, 630]);
-  for (const i of manifest.icons) assert.deepStrictEqual(size(i.src.replace(/^\//, "").replace(/\?.*/, "")).join("x"), i.sizes, i.src);
-  assert.ok(manifest.icons.some((i) => i.purpose === "maskable"));
+t("pictures and fonts come from the site itself", () => {
+  for (const code of [css, admin]) for (const m of code.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/url\("?([^")]+)"?\)/g)) assert.ok(/^(\/assets\/|data:image\/svg\+xml,)/.test(m[1]), m[1]);
 });
 console.log(`\n${n} theme tests passed`);

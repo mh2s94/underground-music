@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
-const js = read("assets/bill.js");
-const css = read("assets/bill.css");
+const js = read("assets/floors.js");
+const css = read("assets/floors.css");
 const html = read("index.html");
 const cfg = JSON.parse(read("data/affiliate-picks.json"));
 
@@ -14,7 +14,7 @@ for (const field of ["slug", "title", "band", "genre", "cover_image_url", "saved
 assert.match(js, /function savedArticlesHtml\(\)/);
 assert.match(js, /data-bookmark-remove=/);
 assert.match(js, /function updateSaveBtn\(\)/);
-assert.match(js, /b\.querySelector\("span"\)\.textContent = on \? "Saved" : "Save"/);
+assert.match(js, /b\.innerHTML = ic\(on \? "saved" : "save"\) \+ \(on \? "Saved" : "Save"\)/);
 assert.doesNotMatch(js, /from\("saved_articles"\)/, "Stage 3 bookmarks must not read or write the Supabase saved_articles table");
 assert.match(js, /fetch\("\/data\/affiliate-picks\.json"/);
 assert.match(js, /rel="noopener noreferrer sponsored"/);
@@ -23,10 +23,10 @@ assert.match(js, /x\.active === true/);
 assert.match(js, /if \(!active\.length\) return ""/);
 assert.match(js, /active\.some\(\(x\) => x\.affiliate === true\)/);
 assert.ok(cfg.items.every((item) => item.affiliate === false), "sample destinations must not claim affiliate commission");
-assert.match(css, /\.affiliate-picks/);
-assert.match(css, /\.picks \{/);
-assert.match(html, /assets\/bill\.js\?v=[\w-]+/);
-assert.match(html, /assets\/bill\.css\?v=[\w-]+/);
+assert.match(js, /class="affiliate-picks sign stack"/);
+assert.match(css, /\.sign\{/);
+assert.match(html, /assets\/floors\.js\?v=[\w-]+/);
+assert.match(html, /assets\/floors\.css\?v=[\w-]+/);
 assert.equal(cfg.version, 1);
 assert.ok(cfg.items.length >= 3 && cfg.items.length <= 4);
 for (const item of cfg.items) {

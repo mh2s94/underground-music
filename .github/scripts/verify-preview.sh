@@ -32,7 +32,7 @@ done
 echo "Deployment stable after $i checks"; sleep 10; echo
 
 echo "== 1. Build output = repository root, static files untouched, _routes.json exclusions"
-for f in assets/bill.css assets/stage.js assets/theme/schema.js assets/theme/runtime.js robots.txt manifest.webmanifest; do
+for f in assets/floors.css assets/lift.js assets/theme/schema.js assets/theme/runtime.js robots.txt manifest.webmanifest; do
   n=$(echo "$f" | tr '/.' '__'); get "$PREV/$f" "$n"
   s=$(status "$n")
   if [[ "$s" == 200 && "$(sha "$T/$n.b")" == "$(sha "$f")" ]]; then ok "/$f 200, byte-identical to repo file"; else bad "/$f status $s or body differs from repo"; fi

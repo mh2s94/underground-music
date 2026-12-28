@@ -10,7 +10,7 @@ const endpoint = await readFile(new URL("../functions/api/ai-publish.js", import
 const migration = await readFile(new URL("../supabase/20261120103205_create_ai_ingestion.sql", import.meta.url), "utf8");
 const hardening = await readFile(new URL("../supabase/20261121120000_ai_publish_hardening.sql", import.meta.url), "utf8");
 const mediaMigration = await readFile(new URL("../supabase/20261121170000_ai_publish_media_fields.sql", import.meta.url), "utf8");
-const site = await readFile(new URL("../assets/bill.js", import.meta.url), "utf8");
+const site = await readFile(new URL("../assets/floors.js", import.meta.url), "utf8");
 
 function payload(words = 355, genre = "Metalcore") {
   return {

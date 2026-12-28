@@ -112,7 +112,7 @@ await ok("3 /band/abc% answers instead of throwing", async () => {
   assert.equal(res.status, 200);
 });
 await ok("3 the browser router uses a safe decode", () => {
-  const src = readFileSync(new URL("../assets/bill.js", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../assets/floors.js", import.meta.url), "utf8");
   const start = src.indexOf("function whereTo()"), end = src.indexOf("// ---- Page contract", start);
   assert.ok(start > 0 && end > start, "the router exists");
   assert.ok(!src.slice(start, end).includes("decodeURIComponent("), "the router must not call decodeURIComponent directly");
@@ -157,7 +157,7 @@ await ok("5 an empty band slug answers 404", async () => {
 
 // ---- 6 markdown links ------------------------------------------------------
 await ok("6 '*' inside a link address stays in the href", () => {
-  const src = readFileSync(new URL("../assets/bill.js", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../assets/floors.js", import.meta.url), "utf8");
   const start = src.indexOf("  const inline = (s) => {");
   const end = src.indexOf("\n  };", start) + 5;
   const inline = new Function(src.slice(start, end) + "\nreturn inline;")();

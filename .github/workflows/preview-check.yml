@@ -27,12 +27,12 @@ jobs:
         run: node tests/theme-edge.test.mjs
       - name: supabase-js pinned version + SRI hash
         run: node tests/supabase-js-pin.test.mjs
-      - name: The Bill (one theme, seven palettes, contrast, saved colours, own fonts)
+      - name: Five Floors Down (one theme, five paints, contrast, saved colours, every button is a named key)
         run: node tests/themes.test.mjs
       - name: Lettering engine (logos stay readable at 0, inside their room, scores keep the full stop)
         run: |
-          for f in assets/thorns.js assets/stage.js assets/bill.js; do node --check "$f"; done
-          node tests/thorns.test.mjs
+          for f in assets/lift.js assets/floors.js; do node --check "$f"; done
+          node tests/floors.test.mjs
       - name: Basement Radio cuts (trim math, admin saves only trim columns)
         run: node tests/trim.test.mjs
       - name: Bug fixes (unsubscribe, newsletter retry, broken URLs, reader shares, band 404, markdown links)
@@ -82,5 +82,5 @@ jobs:
         run: |
           mkdir -p /tmp/bc && cd /tmp/bc && npm init -y >/dev/null && npm i --silent playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cp "$GITHUB_WORKSPACE/.github/scripts/browser-check.mjs" /tmp/bc/ && node /tmp/bc/browser-check.mjs "${{ steps.cf.outputs.url }}"
-      - name: The Bill in a real browser (opening, views, Back, control, saved colours; nothing saved)
+      - name: Five Floors Down in a real browser (opening, floors, buttons, directory, Back, light switch, saved colours; nothing saved)
         run: cp "$GITHUB_WORKSPACE/.github/scripts/themes-check.mjs" /tmp/bc/ && node /tmp/bc/themes-check.mjs "${{ steps.cf.outputs.url }}"

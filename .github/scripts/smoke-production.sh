@@ -44,7 +44,7 @@ done
 [[ -z "$(hv sec_admin x-ug-theme)" ]] && ok "/admin not themed" || bad "/admin is themed (must never be)"
 get "$SITE/a/__smoke_missing__" nf; [[ "$(st nf)" == 404 ]] && ok "unknown article 404" || bad "unknown article answered $(st nf)"
 # 3. Static files match this commit; supabase-js pin + SRI still valid on the CDN
-for f in assets/bill.css assets/bill.js assets/stage.js assets/thorns.js assets/theme/schema.js assets/theme/runtime.js; do
+for f in assets/floors.css assets/floors.js assets/lift.js assets/floors/panel.webp assets/theme/schema.js assets/theme/runtime.js; do
   n=s$(printf '%s' "$f" | tr -c 'a-z' '_'); get "$SITE/$f" "$n"
   if [[ "$(st "$n")" == 200 ]] && cmp -s "$T/$n.b" "$f"; then ok "/$f deployed = main"; else warn "/$f differs from main (status $(st "$n")): deployment may still be in progress"; fi
 done
