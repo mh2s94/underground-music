@@ -492,7 +492,7 @@
   function syncCutUi() {
     const t = current(), cut = TR.isCut(t), can = cut && TR.fullAllowed(t), b = $("npFull");
     b.hidden = !can; b.textContent = fullMode ? "Back to the cut" : "Play the full song"; b.setAttribute("aria-pressed", String(fullMode));
-    if (t) $("npSrc").textContent = tidy(srcLine(t));
+    if (t) $("npSrc").textContent = $("npSrc").dataset.t = tidy(srcLine(t));
   }
   function positionState() {
     try {
@@ -528,10 +528,10 @@
   function syncNP(t) {
     if (!t || $("np").hidden) return;
     const np = $("np"); np.dataset.day = Thorns.hash(t.artist) % 7;
-    $("npTitle").textContent = tidy(t.title);
+    $("npTitle").textContent = $("npTitle").dataset.t = tidy(t.title);
     $("npArtist").innerHTML = logo(firstAct(t.artist), { kind: kindFor(t.genre === "30s preview" ? "" : t.genre), ratio: 1.9, level: 7 });
     $("npArtist").setAttribute("href", t.preview ? "#/charts" : bandUrl(firstAct(t.artist)));
-    $("npSrc").textContent = tidy(srcLine(t));
+    $("npSrc").textContent = $("npSrc").dataset.t = tidy(srcLine(t));
     const cover = (src) => { if (current() !== t) return; $("npArt").outerHTML = `<span class="print" id="npArt"${src ? ` data-print="${esc(src)}"` : ""}></span>`; Stage.mount(np); };
     if (t.cover_url) cover(t.cover_url); else { cover(""); findCover(t.artist, t.title).then((u) => { if (u) cover(u); }); }
     $("npDur").textContent = durTxt(t) || "0:00";
