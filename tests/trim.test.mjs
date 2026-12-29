@@ -74,9 +74,9 @@ ok("admin trim save never sends audio_path or audio_url", () => {
   assert.ok(fn.length > 50, "saveTrimOnly found");
   assert.ok(!/audio_path|audio_url|uploadFile|uploadChunked|removeFiles|\.delete\(/.test(fn), "saveTrimOnly touches only the trim columns");
 });
-ok("site loads trim.js before bento.js", () => {
+ok("site loads trim.js before site.js", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  const a = html.indexOf("/assets/trim.js"), b = html.indexOf("/assets/bento.js");
+  const a = html.indexOf("/assets/trim.js"), b = html.indexOf("/assets/site.js");
   assert.ok(a > 0 && a < b);
 });
 console.log(`\n${n} trim tests passed`);

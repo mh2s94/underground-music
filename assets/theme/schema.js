@@ -66,30 +66,32 @@
     scanlines:   { type: "num", css: "--ug-scanlines", min: 0, max: 1, label: "Scanline (0 = mati)" }
   };
 
-  // Theme catalogue. status "ready" = its files exist, it passed the release checks and it may be
-  // applied; "planned" = shown in the Theme Manager as coming later, never loaded. Layout code for a
-  // theme lives in assets/themes/<id>/ (theme.css scoped to html[data-theme="<id>"], optional
-  // shell.js registered through UGTheme.registerShell). "tokens" are the theme's own design-token
-  // values on top of DEFAULTS: the edge and the runtime apply them, and admin overrides from the
-  // Theme Manager are stored as differences from them. The default theme needs no files.
+  // Theme catalogue. There is one theme, "Liquid Metal" (docs/DESIGN.md). Its id is a database key, not a
+  // description of the look: supabase/themes.sql accepts only this id, so it stays the same when the
+  // design changes and no SQL has to be run.
+  // status "ready" = it may be applied. css/js: whether the theme has files of its own in
+  // assets/themes/<id>/ (theme.css scoped to html[data-theme="<id>"], shell.js registered through
+  // UGTheme.registerShell); this one needs none, its look is assets/site.css.
+  // "uses": the tokens this theme reads. Every other token is still valid in the database but is
+  // dropped by resolve(), so an old configuration can never disturb the look.
+  // Without saved tokens the stylesheet has its own colours; saved tokens replace the page, the words and the
+  // main colour (the white buttons and the tint of the metal). Every grey is mixed from the first two.
   var THEMES = [
-    { id: "monochrome-modular", no: "01", name: "Monochrome Modular", status: "ready", css: true, js: true, desc: "Tema default permanen: hitam-putih industrial, logo modular, hero grayscale, panel modular.",
-      tokens: { void: "#000000", bg: "#080808", shell: "#090909", surface: "#111111", surface2: "#171717", surface3: "#202020", line: "#303030", line2: "#555555",
-        ink: "#F4F4F4", inkSoft: "#E4E4E4", muted: "#B0B0B0", faint: "#858585", accent: "#F4F4F4", accentHi: "#FFFFFF", accentTint: "#D8D8D8", onAccent: "#080808",
-        accent2: "#A8A8A8", accent2Hi: "#C8C8C8", accent2Tint: "#E6E6E6", ok: "#D8D8D8", warn: "#B8B8B8",
-        fontDisplay: "bebas-neue", fontBody: "inter", fontMono: "space-mono", radius: 8, scanlines: 0 } }
+    { id: "monochrome-modular", no: "12", name: "Liquid Metal", status: "ready", css: false, js: false, uses: ["bg", "ink", "accent"], tokens: {},
+      desc: "Halaman hitam, foto hitam putih, dan satu logam cair yang berubah bentuk di setiap halaman." }
   ];
   // Bump when any file in assets/themes/ changes: theme files are requested as ?v=<version>.<ASSET_REV>.
-  var ASSET_REV = "t-mm-single-04";
+  var ASSET_REV = "t-metal-1";
   var READY = THEMES.filter(function (t) { return t.status === "ready"; }).map(function (t) { return t.id; });
 
-  // Monochrome Modular is the only theme and the permanent token baseline.
+  // Where the Theme Manager starts: the colours of assets/site.css. bg = the page, ink = the words,
+  // accent = the main buttons and the metal. The other keys exist because the database knows them.
   var DEFAULTS = {
-    void: "#000000", bg: "#080808", shell: "#090909", surface: "#111111", surface2: "#171717", surface3: "#202020",
-    line: "#303030", line2: "#555555", ink: "#F4F4F4", inkSoft: "#E4E4E4", muted: "#B0B0B0", faint: "#858585",
-    accent: "#F4F4F4", accentHi: "#FFFFFF", accentTint: "#D8D8D8", onAccent: "#080808",
-    accent2: "#A8A8A8", accent2Hi: "#C8C8C8", accent2Tint: "#E6E6E6", ok: "#D8D8D8", warn: "#B8B8B8",
-    fontDisplay: "bebas-neue", fontBody: "inter", fontMono: "space-mono", radius: 8, scanlines: 0
+    void: "#000000", bg: "#000000", shell: "#000000", surface: "#181818", surface2: "#1F1F1F", surface3: "#272727",
+    line: "#232323", line2: "#313131", ink: "#FFFFFF", inkSoft: "#DCDCDC", muted: "#B3B3B3", faint: "#8F8F8F",
+    accent: "#FFFFFF", accentHi: "#FFFFFF", accentTint: "#DCDCDC", onAccent: "#000000",
+    accent2: "#C9CDD2", accent2Hi: "#FFFFFF", accent2Tint: "#8F8F8F", ok: "#8BE0A4", warn: "#FFD27A",
+    fontDisplay: "system", fontBody: "system", fontMono: "mono", radius: 24, scanlines: 0
   };
 
   var HEX = /^#([0-9a-fA-F]{6})$/;
@@ -198,6 +200,20 @@
     return out;
   }
 
+  // The tokens a theme really applies: the ones it uses, and all of them as soon as one is set, so a
+  // changed sign never meets words it was not chosen with. No saved token = no token at all, and the
+  // stylesheet decides.
+  function resolve(id, tokens) {
+    var clean = sanitizeTokens(tokens).tokens, t = null, out = {}, i, any = false;
+    for (i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) t = THEMES[i];
+    if (!t) return out;
+    if (!t.uses) { for (i in t.tokens) out[i] = t.tokens[i]; for (i in clean) out[i] = clean[i]; return out; }
+    t.uses.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(clean, k)) any = true; });
+    if (any) t.uses.forEach(function (k) { out[k] = Object.prototype.hasOwnProperty.call(clean, k) ? clean[k] : base(id)[k]; });
+    if (out.accent) out.onAccent = contrast(out.accent, "#000000") >= contrast(out.accent, "#FFFFFF") ? "#000000" : "#FFFFFF"; // the words on a main button are always readable
+    return out;
+  }
+
   // Nothing in the schema may be changed at runtime by other scripts.
   function deepFreeze(o) { Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === "object") deepFreeze(o[k]); }); return Object.freeze(o); }
   [THEMES, READY, FONTS, TOKENS, DEFAULTS].forEach(deepFreeze);
@@ -212,6 +228,7 @@
     DEFAULTS: DEFAULTS,
     ASSET_REV: ASSET_REV,
     base: base,
+    resolve: resolve,
     parseHex: parseHex,
     contrast: contrast,
     sanitizeTokens: sanitizeTokens,

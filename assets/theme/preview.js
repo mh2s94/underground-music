@@ -21,22 +21,18 @@
     location.replace(u.toString());
   }
 
-  function banner(kind, text) {
+  function banner(text) {
     var old = document.getElementById("ugPreviewBar");
     if (old) old.remove();
     var bar = document.createElement("div");
     bar.id = "ugPreviewBar";
+    bar.className = "preview-bar"; // assets/site.css
     bar.setAttribute("role", "status");
-    bar.style.cssText = "position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;" +
-      "display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:10px 12px 10px 14px;border-radius:14px;" +
-      "font:600 12.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#0b0a10;box-shadow:0 10px 40px rgba(0,0,0,.5);" +
-      (kind === "ok" ? "background:#FFC23D;" : "background:#F2EEFF;");
     var span = document.createElement("span");
     span.textContent = text;
     var btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Keluar preview";
-    btn.style.cssText = "flex:none;border:0;border-radius:9px;padding:8px 10px;background:#0b0a10;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer";
     btn.onclick = exit;
     bar.appendChild(span);
     bar.appendChild(btn);
@@ -72,7 +68,7 @@
       res = await sb.from("site_theme_configs").select("id,theme_id,name,tokens").eq("id", id).maybeSingle();
     } catch (e) { res = { error: e }; }
     if (res.error || !res.data) {
-      banner("info", "Preview tidak tersedia: draf tidak ditemukan atau akun ini bukan admin.");
+      banner("Preview tidak tersedia: draf tidak ditemukan atau akun ini bukan admin.");
       return;
     }
     var cfg = res.data;
@@ -86,6 +82,6 @@
     if (pubFonts) pubFonts.remove();
     var used = await window.UGTheme.load(themeId, { version: "preview", tokens: cfg.tokens || {} });
     document.documentElement.setAttribute("data-theme-preview", "1");
-    banner("ok", "PREVIEW, belum diterapkan: " + (cfg.name || "Tanpa nama") + " (" + used + "). Hanya terlihat di tab ini.");
+    banner("PREVIEW, belum diterapkan: " + (cfg.name || "Tanpa nama") + " (" + used + "). Hanya terlihat di tab ini.");
   });
 })();

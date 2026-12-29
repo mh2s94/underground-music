@@ -1,4 +1,5 @@
-// Static checks for the single supported theme and its runtime assets.
+// The single look of the site, "Liquid Metal": catalogue, contrast, saved colours.
+// node tests/themes.test.mjs
 import assert from "assert";
 import fs from "fs";
 
@@ -7,75 +8,53 @@ await import(R + "assets/theme/schema.js");
 const S = globalThis.UGThemeSchema;
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
-function stripComments(css) { return css.replace(/\/\*[\s\S]*?\*\//g, ""); }
-function blocks(css) {
-  const out = []; let i = 0;
-  while (i < css.length) {
-    const open = css.indexOf("{", i); if (open < 0) break;
-    let depth = 1, j = open + 1;
-    while (j < css.length && depth) { if (css[j] === "{") depth++; else if (css[j] === "}") depth--; j++; }
-    out.push({ prelude: css.slice(i, open).trim(), body: css.slice(open + 1, j - 1) }); i = j;
-  }
-  return out;
-}
-function selectors(css, id) {
-  const bad = [];
-  for (const b of blocks(css)) {
-    if (/^@(media|supports)/.test(b.prelude)) { bad.push(...selectors(b.body, id)); continue; }
-    if (/^@keyframes/.test(b.prelude)) continue;
-    if (b.prelude.startsWith("@")) { bad.push("unexpected at-rule: " + b.prelude); continue; }
-    for (const sel of b.prelude.split(",").map((s) => s.trim()).filter(Boolean))
-      if (!sel.startsWith(`html[data-theme="${id}"]`)) bad.push(sel);
-  }
-  return bad;
-}
+const css = fs.readFileSync(R + "assets/site.css", "utf8"), admin = fs.readFileSync(R + "assets/admin.css", "utf8");
+const val = (code, k) => { const m = code.match(new RegExp(`--${k}:\\s*(?:var\\(--[\\w-]+,\\s*)?(#[0-9a-fA-F]{6})`)); assert.ok(m, k); return m[1].toUpperCase(); };
+const base = S.base(S.DEFAULT_THEME);
 
-t("catalogue: exactly one permanent Monochrome Modular theme", () => {
+t("catalogue: exactly one permanent theme, Liquid Metal, under its database key", () => {
   assert.strictEqual(S.DEFAULT_THEME, "monochrome-modular");
   assert.deepStrictEqual(S.THEMES.map((x) => x.id), ["monochrome-modular"]);
   assert.deepStrictEqual([...S.READY], ["monochrome-modular"]);
-  assert.strictEqual(S.THEMES[0].css, true);
-  assert.strictEqual(S.THEMES[0].js, true);
+  assert.strictEqual(S.THEMES[0].name, "Liquid Metal");
+  assert.strictEqual(S.THEMES[0].css, false); assert.strictEqual(S.THEMES[0].js, false);
+  assert.ok(!fs.existsSync(R + "assets/themes"), "the look is assets/site.css, there are no theme folders");
 });
-t("schema rejects every legacy or unknown theme id and falls back to Monochrome Modular", () => {
+t("schema rejects every legacy or unknown theme id and falls back to the default", () => {
   for (const id of ["neon-bento", "front-page", "the-pit", "setlist", "mosh-grid", "control-room", "main-stage", "xerox-zine", "index", "frequency", "scene-atlas", "unknown"])
     assert.strictEqual(S.sanitizeConfig({ theme: id, tokens: {} }).theme, S.DEFAULT_THEME, id);
   assert.strictEqual(S.sanitizeConfig({ theme: S.DEFAULT_THEME, tokens: {} }).theme, S.DEFAULT_THEME);
 });
-t("database theme allow-list contains only Monochrome Modular", () => {
+t("database theme allow-list contains only this id, so the redesign needs no SQL", () => {
   const sql = fs.readFileSync(R + "supabase/themes.sql", "utf8");
   assert.match(sql, /select p_id = 'monochrome-modular'/);
   assert.doesNotMatch(sql, /'neon-bento'|'front-page'|'the-pit'|'scene-atlas'/);
 });
-t("default token baseline is the Monochrome Modular design system", () => {
-  assert.strictEqual(S.base(S.DEFAULT_THEME).bg, "#080808");
-  assert.strictEqual(S.base(S.DEFAULT_THEME).accent, "#F4F4F4");
-  assert.strictEqual(S.base(S.DEFAULT_THEME).radius, 8);
-  assert.ok(S.contrast(S.DEFAULTS.ink, S.DEFAULTS.bg) >= 7);
+t("words can be read on every surface: 7:1 on the page and the panels, 4.5:1 for the quieter ones", () => {
+  const bg = val(css, "bg"), ink = val(css, "ink"), panels = ["s1", "s2", "s3"].map((k) => val(css, k));
+  for (const s of [bg, ...panels]) assert.ok(S.contrast(ink, s) >= 7 && S.contrast(val(css, "soft"), s) >= 7, "words on " + s);
+  for (const s of [bg, ...panels]) assert.ok(S.contrast(val(css, "dim"), s) >= 4.5, `quiet words on ${s}: ${S.contrast(val(css, "dim"), s)}`);
+  assert.ok(S.contrast(val(css, "faint"), bg) >= 4.5 && S.contrast(val(css, "on"), val(css, "accent")) >= 7);
+  for (const k of ["soft", "good", "bad", "care"]) for (const s of [val(admin, "s1"), val(admin, "s3")]) assert.ok(S.contrast(val(admin, k), s) >= 4.5, `admin: ${k} on ${s}`);
 });
-t("only Monochrome Modular CSS and shell files remain", () => {
-  const dirs = fs.readdirSync(R + "assets/themes").filter((x) => fs.statSync(R + "assets/themes/" + x).isDirectory());
-  assert.deepStrictEqual(dirs, ["monochrome-modular"]);
-  assert.ok(fs.existsSync(R + "assets/themes/monochrome-modular/theme.css"));
-  assert.ok(fs.existsSync(R + "assets/themes/monochrome-modular/shell.js"));
+t("the Theme Manager starts from the colours of the stylesheet", () => {
+  assert.deepStrictEqual([base.bg, base.ink, base.accent, base.onAccent], ["bg", "ink", "accent", "on"].map((k) => val(css, k)));
 });
-t("theme CSS selectors are scoped to the sole theme", () => {
-  const css = stripComments(fs.readFileSync(R + "assets/themes/monochrome-modular/theme.css", "utf8"));
-  assert.deepStrictEqual(selectors(css, S.DEFAULT_THEME), []);
+t("no saved colour: nothing is set and the stylesheet decides", () => {
+  assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, {}), {});
+  assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, { radius: 7, fontDisplay: "fraunces", surface: "#123456" }), {}, "tokens of an old look never disturb the new one");
 });
-t("shell registers only Monochrome Modular and uses the approved site API", () => {
-  const js = fs.readFileSync(R + "assets/themes/monochrome-modular/shell.js", "utf8");
-  assert.ok(js.includes('var ID = "monochrome-modular";'));
-  assert.ok(js.includes("registerShell(ID, mount)"));
-  for (const bad of [/fetch\(/, /XMLHttpRequest/, /supabase/i, /localStorage|sessionStorage|document\.cookie/, /\beval\(|new Function/, /import\(/])
-    assert.ok(!bad.test(js), String(bad));
+t("one saved colour: page, words and main colour are set together, and the words on a main button stay readable", () => {
+  const r = S.resolve(S.DEFAULT_THEME, { bg: "#101010", radius: 7 });
+  assert.deepStrictEqual(Object.keys(r).sort(), ["accent", "bg", "ink", "onAccent"]); assert.strictEqual(r.bg, "#101010"); assert.strictEqual(r.ink, base.ink);
+  assert.deepStrictEqual(S.resolve(S.DEFAULT_THEME, { accent: "red" }), {}, "an invalid colour counts as none");
+  for (const accent of ["#FFFFFF", "#000000", "#C9CDD2", "#7A1020", "#00FF88", "#767676", "#B8860B"]) { const c = S.resolve(S.DEFAULT_THEME, { accent }); assert.ok(S.contrast(c.onAccent, accent) >= 4.5, `${accent}: ${c.onAccent}`); }
 });
-t("branding references the PNG icon set and 1200x630 OG image", () => {
-  const html = fs.readFileSync(R + "index.html", "utf8");
-  const admin = fs.readFileSync(R + "admin.html", "utf8");
-  const manifest = fs.readFileSync(R + "manifest.webmanifest", "utf8");
-  for (const f of ["icon-192.png", "apple-touch-icon.png"]) { assert.ok(html.includes("/assets/" + f)); assert.ok(admin.includes("/assets/" + f)); }
-  assert.ok(html.includes("/assets/og.png"));
-  assert.ok(manifest.includes("/assets/icon-192.png") && manifest.includes("/assets/icon-512.png"));
+t("the stylesheet honours saved colours, and every grey follows them", () => {
+  assert.match(css, /--bg: var\(--ug-bg, #000000\); --ink: var\(--ug-ink, #ffffff\); --accent: var\(--ug-accent, #ffffff\); --on: var\(--ug-on-accent, #000000\)/);
+  for (const k of ["s1", "s2", "s3", "line", "soft", "dim", "faint"]) assert.match(css, new RegExp(`--${k}: color-mix\\(in srgb, var\\(--ink\\) [\\d.]+%, var\\(--bg\\)\\)`), k);
 });
-console.log(`\n${n} single-theme tests passed`);
+t("pictures and fonts come from the site itself", () => {
+  for (const code of [css, admin]) for (const m of code.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/url\("?([^")]+)"?\)/g)) assert.ok(/^(\/assets\/|fonts\/|data:image\/svg\+xml,)/.test(m[1]), m[1]);
+});
+console.log(`\n${n} theme tests passed`);

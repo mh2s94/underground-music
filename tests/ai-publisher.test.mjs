@@ -10,7 +10,7 @@ const endpoint = await readFile(new URL("../functions/api/ai-publish.js", import
 const migration = await readFile(new URL("../supabase/20261120103205_create_ai_ingestion.sql", import.meta.url), "utf8");
 const hardening = await readFile(new URL("../supabase/20261121120000_ai_publish_hardening.sql", import.meta.url), "utf8");
 const mediaMigration = await readFile(new URL("../supabase/20261121170000_ai_publish_media_fields.sql", import.meta.url), "utf8");
-const bento = await readFile(new URL("../assets/bento.js", import.meta.url), "utf8");
+const site = await readFile(new URL("../assets/site.js", import.meta.url), "utf8");
 
 function payload(words = 355, genre = "Metalcore") {
   return {
@@ -173,8 +173,8 @@ test("AI publisher validates YouTube ids and extracts ids from supported YouTube
   assert.match(validatePayload({ ...payload(), videoUrl: "https://example.com/" + id }).error, /valid YouTube URL/);
   assert.match(validatePayload({ ...payload(), youtubeVideoId: id, videoUrl: "https://youtu.be/abcdefghijk" }).error, /does not match/);
   assert.match(endpoint, /youtube_video_id: article\.YOUTUBE_VIDEO_ID/);
-  assert.match(bento, /videoIdOf/);
-  assert.match(bento, /youtube_video_id/);
+  assert.match(site, /videoIdOf/);
+  assert.match(site, /youtube_video_id/);
 });
 
 test("media migration adds a nullable constrained video id without changing existing article rows", () => {

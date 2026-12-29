@@ -5,11 +5,9 @@ deathcore, hardcore, black and death metal and about 415 related genres. It publ
 features, runs a music library ("Basement radio") with a persistent player, community and global charts, band
 profiles, a newsletter, and a small community of members who comment, save stories and send demos.
 
-The look is **Monochrome Modular**: industrial black, white and grayscale (void `#000000`, ink `#F4F4F4`, no
-neon, no glow), Bebas Neue / Inter / Space Mono, with a modular mark in the top bar, an icon rail on the left
-(a labelled tab bar on phones), a full-width grayscale photo hero over two dashboard columns and hairline
-panels. It is the **only** theme: `assets/theme/schema.js` keeps a single catalogue entry, and the admin Theme
-Manager applies and previews that one theme ([THEMES.md](docs/THEMES.md)).
+The look is **Liquid Metal**: a black page, white words, black-and-white photographs, and one piece of liquid chrome that
+takes the shape of the page you are on. A dock with five named buttons is always in reach, and there is one white button
+for the one thing a page is for ([DESIGN.md](docs/DESIGN.md)).
 
 > **New here (human or AI)?** Read this file, then [docs/DEVELOPMENT-GUIDE.md](docs/DEVELOPMENT-GUIDE.md) (the
 > permanent rules), then [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) (what is verified, unverified and
@@ -44,7 +42,7 @@ Manager applies and previews that one theme ([THEMES.md](docs/THEMES.md)).
 | Band profiles | `/band/<slug>`: stories, tracks, ratings, Deezer data, related bands |
 | Community | Accounts with email confirmation, profile, comments, saved stories, demo submissions, self-deletion |
 | Newsletter | Sign-up, admin sends via Resend, one-click unsubscribe |
-| Theme Manager | Admin adjusts the site theme's colours and fonts for all visitors without a redeploy, or restores an earlier version: preview in a new tab, Apply, Restore, Reset, history. **Monochrome Modular is the only theme** (PR #69) |
+| Theme Manager | The look is **Liquid Metal** ([DESIGN.md](docs/DESIGN.md)). The admin can replace three colours (the page, the words, the main button with the tint of the metal) for all visitors without a redeploy, or go back: preview in a new tab, Apply, Restore, Reset, history |
 | Footer "Where our readers are" | Share of readers per country from Cloudflare Web Analytics |
 
 Not available: gigs/calendar (removed),
@@ -54,7 +52,7 @@ captcha (Turnstile not configured yet).
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Static HTML + vanilla JavaScript, no build step, no framework. `index.html` + `assets/bento.js` (public single-page app), `admin.html` (admin panel, inline script), plain CSS |
+| Frontend | Static HTML + vanilla JavaScript, no build step, no framework. `index.html` + `assets/site.js` (public single-page app), `admin.html` (admin panel, inline script), plain CSS. The metal is one WebGL shader (`assets/metal.js`), moved by `assets/stage.js`; no animation library. Fonts are served from the site itself |
 | Client library | supabase-js **2.119.0**, from jsDelivr, pinned with Subresource Integrity |
 | Hosting + edge | Cloudflare Pages (static files from the repo root) + Pages Functions (`functions/`, file path = URL) + `functions/_middleware.js` on every page |
 | Database | Supabase PostgreSQL with Row Level Security on every table; SQL functions (`ug_*`) for privileged actions |
@@ -84,24 +82,27 @@ Browser ──► Supabase directly (supabase-js, publishable key): reads, sign-
 index.html, admin.html, privacy.html, terms.html   Pages (public app, admin panel, legal)
 _headers        Security headers for static files      _routes.json   Which URLs run Functions
 robots.txt, manifest.webmanifest
-assets/         bento.js (public app) · bento.css (design tokens + layout) · account.css · launch.* (intro motion)
-                ui.* (escaping, toasts) · genres.js (taxonomy) · audiotags.js (ID3/FLAC/MP4 tags) · readers.js
+assets/         site.js (public app) · site.css (colours, type, buttons, layout) · admin.css (the panel)
+                metal.js (draws the metal) · stage.js (moves it: opening, dock, page turns) · trim.js (song cuts)
+                metal/ (still pictures of its shapes) · photos/ (for stories without a picture)
+                ui.js (escaping, toasts) · genres.js (taxonomy) · audiotags.js (ID3/FLAC/MP4 tags)
+  fonts/        Archivo + Geist (OFL)
   theme/        schema.js (theme catalogue + sanitizer, shared with the edge) · runtime.js (UGTheme)
-                preview.js (admin draft preview) · manager.js/.css (Theme Manager)
-  themes/<id>/  theme.css + shell.js for the themes that need files (Monochrome Modular)
+                preview.js (admin draft preview) · manager.js (Theme Manager)
 functions/      _middleware.js · a/[slug].js · band/[slug].js · sitemap.xml.js · unsubscribe.js
   api/          generate · track-info · draft-lib · news · charts · preview · cover · band · readers
                 newsletter/send · music/[[path]] · telegram/{digest,webhook,lib} · theme/{edge,refresh}
                 aal.js (2FA check) · genres-data.js (server copy of the taxonomy)
 supabase/       SQL migrations, run in the Supabase SQL editor in the order of docs/DATABASE.md
-tests/          theme-edge.test.mjs (edge) · themes.test.mjs (catalogue + theme files) · supabase-js-pin.test.mjs (SRI)
+tests/          theme-edge (edge) · themes (catalogue, colours) · metal (dock, shapes, icons, photographs) · csp · supabase-js-pin (SRI) · …
+ops/brand/      the scripts behind the photographs, the still pictures of the metal, the icons and the share picture
 .github/        workflows/ (telegram-digest, smoke-production, preview-check) · scripts/
 docs/           Detailed documentation (table below)
 ```
 
 **Main flows** (full diagrams: [ARCHITECTURE.md](docs/ARCHITECTURE.md)):
 
-- **Public site.** `bento.js` loads published articles, tracks and charts from Supabase with the publishable
+- **Public site.** `site.js` loads published articles, tracks and charts from Supabase with the publishable
   key; RLS decides what is visible. Routes are client-side (`/articles`, `/music`, …); `/a/<slug>` and
   `/band/<slug>` are rendered by Functions with real meta tags for Google and link previews.
 - **Admin panel.** Sign-in → admin membership (`admin_users`) → 2FA (`aal2`). The panel talks to Supabase
@@ -206,9 +207,10 @@ Details: [DEPLOYMENT.md](docs/DEPLOYMENT.md) (every environment variable), [TROU
    Functions are plain ES modules (`node --input-type=module -e "import('file://…/functions/api/x.js')"`).
 3. **Tests**:
    - `node tests/theme-edge.test.mjs`: middleware, cache, theme fallback (no packages)
-   - `node tests/themes.test.mjs`: theme catalogue, scoping, tokens and contrast, size budget, `ASSET_REV`
+   - `node tests/themes.test.mjs`: theme catalogue, tokens, contrast on every surface
+   - `node tests/metal.test.mjs`: the design rules a machine can check (dock, shapes, icons, photographs)
    - `node tests/supabase-js-pin.test.mjs`: pinned supabase-js and SRI hash (needs network)
-   - `node .github/scripts/themes-check.mjs <url>`: every theme in a real browser (needs Playwright)
+   - `node .github/scripts/themes-check.mjs <url>`: the design in a real browser, desktop and phone (needs Playwright)
    - `bash .github/scripts/smoke-production.sh <url>`: read-only checks of any deployment
    - Pull requests run all of these plus checks on the preview deployment automatically.
 4. **Change safely**: branch → PR → green checks → owner approval → squash merge → check production. Bump the
@@ -234,6 +236,7 @@ Details: [DEPLOYMENT.md](docs/DEPLOYMENT.md) (every environment variable), [TROU
 
 | Date | Change |
 | --- | --- |
+| 2026-12-29 | New look "Liquid Metal" for the whole site and the admin panel (branch `redesign/liquid-metal`, approved by the owner on 2026-12-29 after trying the preview); chosen by the owner from prototypes after two drafts that were never merged ("The Bill", "Five Floors Down") |
 | 2026-11-19 | Themes 01–10 built and ready in the Theme Manager (PR pending owner ACC) |
 | 2026-11-19 | Final Audit; supabase-js pinned with SRI; production smoke test; documentation brought up to date |
 | 2026-11-18 | PR #50 theme edge resilience (2 s timeout, last valid theme) |
@@ -253,7 +256,8 @@ change, and use the [release checklist](docs/DEVELOPMENT-GUIDE.md#testing-checkl
 | [docs/SECURITY.md](docs/SECURITY.md) | Accounts, admin membership, 2FA, headers/CSP/HSTS, supabase-js SRI, Turnstile, rate limits, secrets |
 | [docs/AI-SYSTEM.md](docs/AI-SYSTEM.md) | Providers, models, fallback, timeouts, manual generator, Auto-write and batch drafting |
 | [docs/MUSIC-SYSTEM.md](docs/MUSIC-SYSTEM.md) | Upload limits, R2 vs Supabase, streaming, tags, player, charts and ratings |
-| [docs/THEMES.md](docs/THEMES.md) | Theme engine, edge middleware, Theme Manager, how to build a theme |
+| [docs/DESIGN.md](docs/DESIGN.md) | The look, Liquid Metal: idea, files, colours, type, buttons, motion, rules |
+| [docs/THEMES.md](docs/THEMES.md) | Theme engine, edge middleware, Theme Manager |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Pages settings, bindings, environment variables, DNS and email, GitHub Actions |
 | [docs/NEWS-PUBLISHER.md](docs/NEWS-PUBLISHER.md) | RSS publisher eligibility, limits, secrets, migration and rollback |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Real problems and how to diagnose them safely |

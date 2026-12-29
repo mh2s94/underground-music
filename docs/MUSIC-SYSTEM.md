@@ -73,7 +73,7 @@ It returns `{title, artist, album, year, genre, picture}`. The embedded picture 
 
 ## Player (public site)
 - The **Music** view lists published tracks.
-- The persistent mini player ("Floating Island" design) keeps playing while visitors browse.
+- The song right above the dock keeps playing while visitors browse; the thin line on top of it is the seek bar, its name or the arrow opens the full sheet. Where the browser allows `captureStream()`, the metal moves with the loudness of the song (`Stage.listen`); the sound itself is not touched.
 - The **Now Playing** card has seek, previous/next, Up Next and star rating. Lock-screen controls come from the Media Session API.
 - Chart hits from Deezer play through `/api/preview?id=<deezer id>`, which redirects to a fresh signed 30 s preview. Deezer preview URLs expire, so they are never stored.
 
@@ -96,6 +96,6 @@ It returns `{title, artist, album, year, genre, picture}`. The embedded picture 
 | Supabase upload path (≤ 25 MB) | IMPLEMENTED, NOT VERIFIED in this audit (it was the original path) |
 | R2 upload and streaming up to 100 MB | IMPLEMENTED, NOT VERIFIED (binding not confirmed) |
 | Tag reading + `/api/track-info` | IMPLEMENTED, NOT VERIFIED since 2FA was added |
-| Player, Now Playing | IMPLEMENTED (owner chose and saw the design) |
+| Player, Now Playing | IMPLEMENTED; new look 2026-12-29 (Liquid Metal), NOT VERIFIED on production |
 | Global charts + playable previews | VERIFIED by owner (2026-11-16) |
 | Community ratings and charts | IMPLEMENTED, NOT VERIFIED |
