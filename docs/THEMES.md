@@ -1,6 +1,6 @@
 # Theme engine: one theme, "Liquid Metal"
 
-Status: IMPLEMENTED on branch `redesign/liquid-metal`, NOT VERIFIED on production. No SQL has to be run for it.
+Status: IMPLEMENTED (owner's ACC 2026-12-29), NOT VERIFIED on production. No SQL has to be run for it.
 What the design looks like and why: [DESIGN.md](DESIGN.md). This file is about the machinery behind the colours.
 
 ## Policy

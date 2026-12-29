@@ -23,7 +23,7 @@ Last audit: **2026-11-19**, against `main` @ `82afca0` (Final Audit). Update thi
 | VPS AI auto-publisher (`POST /api/ai-publish`, `ai_ingestion`, tests/docs) | VERIFIED live 2026-11-26 | publishes to the site and Facebook with no human review; every story must first pass a machine gate (`guard.py`) on the VPS. Cron `15 */3 * * *` runs `worker.py 1`. See the 2026-11-26 entry |
 | RSS news publisher | LIVE (running on schedule since 2026-11-2x) | short English RSS briefs, no AI, max 3/run and 10/day; SQL and secrets are in place. It had been drafting nothing — its summary/age gates were relaxed on 2026-11-25 (see the entry at the end of this file); the first qualifying run is still to be observed |
 | Visitor accounts (sign up, sign in, reset) | IMPLEMENTED, NOT VERIFIED in this audit | Supabase dashboard settings not visible from repo |
-| New look "Liquid Metal" for the site, legal pages, unsubscribe page and admin panel | IMPLEMENTED on branch `redesign/liquid-metal`, NOT VERIFIED on production | see the 2026-12-29 entry and [DESIGN.md](DESIGN.md) |
+| New look "Liquid Metal" for the site, legal pages, unsubscribe page and admin panel | IMPLEMENTED (owner's ACC 2026-12-29), NOT VERIFIED on production | see the 2026-12-29 entry and [DESIGN.md](DESIGN.md) |
 | Comments, saved articles, demos (+ rate limits) | IMPLEMENTED, NOT VERIFIED | |
 | Account self-deletion | IMPLEMENTED, NOT VERIFIED | |
 | Music upload ≤ 25 MB (Supabase Storage) | IMPLEMENTED, NOT VERIFIED in this audit | |
@@ -343,7 +343,8 @@ was learned is in the rules of the third version: few things, large and calm, an
 
 ## 2026-12-29 · New look: Liquid Metal
 Two small prototypes went to the owner's phone first; he chose this one. The idea and the rules are in
-[DESIGN.md](DESIGN.md). Everything below is **IMPLEMENTED, NOT VERIFIED on production**; it waits for the owner's ACC.
+[DESIGN.md](DESIGN.md). Everything below is **IMPLEMENTED, NOT VERIFIED on production**; the owner tried the
+preview on his phone and gave his ACC on 2026-12-29.
 
 - **Replaced:** `bento.*`, `launch.*`, `account.css`, `ui.css`, `readers.js`, `themes/monochrome-modular/`,
   `theme/manager.css`, the hero video, Google Fonts. **New:** `metal.js`, `stage.js`, `site.js`, `site.css`, `admin.css`,

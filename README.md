@@ -236,7 +236,7 @@ Details: [DEPLOYMENT.md](docs/DEPLOYMENT.md) (every environment variable), [TROU
 
 | Date | Change |
 | --- | --- |
-| 2026-12-29 | New look "Liquid Metal" for the whole site and the admin panel (branch `redesign/liquid-metal`, waiting for the owner's ACC); chosen by the owner from prototypes after two drafts that were never merged ("The Bill", "Five Floors Down") |
+| 2026-12-29 | New look "Liquid Metal" for the whole site and the admin panel (branch `redesign/liquid-metal`, approved by the owner on 2026-12-29 after trying the preview); chosen by the owner from prototypes after two drafts that were never merged ("The Bill", "Five Floors Down") |
 | 2026-11-19 | Themes 01–10 built and ready in the Theme Manager (PR pending owner ACC) |
 | 2026-11-19 | Final Audit; supabase-js pinned with SRI; production smoke test; documentation brought up to date |
 | 2026-11-18 | PR #50 theme edge resilience (2 s timeout, last valid theme) |
